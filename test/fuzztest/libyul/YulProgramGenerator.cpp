@@ -94,8 +94,9 @@ private:
 class ProgramBuilder
 {
 public:
-	ProgramBuilder(GeneratorStatistics& _statistics):
-		m_statistics(_statistics)
+	ProgramBuilder(GeneratorStatistics& _statistics, GeneratorOptions const& _options):
+		m_statistics(_statistics),
+		m_options(_options)
 	{}
 
 	std::string build(std::vector<Instruction> const& _instructions)
@@ -106,8 +107,8 @@ public:
 			add(instruction);
 		while (!m_openStatements.empty())
 			closeBody();
-		// Keeps memory stores alive. As a statement, it is also a place to check what holds once the program is done.
-		m_code += fmt::format("return(0, {})\n", returnedMemorySize);
+		// A return keeps memory stores alive, a revert lets the optimizer remove every store that is not read.
+		m_code += m_endWithRevert ? "revert(0, 0)\n" : fmt::format("return(0, {})\n", returnedMemorySize);
 		++m_statistics.programs;
 		m_statistics.lines += static_cast<std::size_t>(std::count(m_code.begin(), m_code.end(), '\n'));
 		m_statistics.variables += m_nextVariableIndex;
@@ -264,6 +265,7 @@ private:
 		declareLocation(randomBytes.pick(2) == 0 ? smallLiteral(randomBytes) : calldataWord(randomBytes));
 		declareLocation(smallValue(randomBytes));
 		declareDerivedLocation(randomBytes);
+		m_endWithRevert = randomBytes.pick(2) == 0;
 	}
 
 	void declareLocation(std::string const& _value)
@@ -285,12 +287,14 @@ private:
 
 		std::string const base = pickLocation(_randomBytes);
 		m_bases.insert(base);
-		std::vector<std::string> const forms{
+		std::vector<std::string> forms{
 			base,
 			fmt::format("add({}, 0)", base),
 			fmt::format("sub({}, 0)", base),
 			fmt::format("add({}, {})", base, 1 + _randomBytes.pick(3))
 		};
+		if (m_options.addressThroughVariables)
+			forms.push_back(fmt::format("add({}, 32)", base));
 		declareLocation(forms[_randomBytes.pick(forms.size())]);
 	}
 
@@ -327,10 +331,17 @@ private:
 		m_code += fmt::format("{}({}, {})\n", _builtin, _address, storedValue(_randomBytes));
 	}
 
-	/// Mostly short, so that code after the statement is common; sometimes long enough for a real loop body.
+	/// Mostly short, so that code after the statement is common.
 	std::size_t bodyLength(RandomBytes& _randomBytes) const
 	{
 		static std::size_t constexpr lengths[] = {1, 1, 2, 2, 2, 3, 3, 5};
+		return lengths[_randomBytes.pick(std::size(lengths))];
+	}
+
+	/// Long enough that what one iteration does often reaches the next.
+	std::size_t loopBodyLength(RandomBytes& _randomBytes) const
+	{
+		static std::size_t constexpr lengths[] = {3, 5, 6, 8, 10, 12};
 		return lengths[_randomBytes.pick(std::size(lengths))];
 	}
 
@@ -406,9 +417,12 @@ private:
 					bound
 				),
 				.closing = "}\n",
-				.numInstructions = bodyLength(_randomBytes)
+				.numInstructions = loopBodyLength(_randomBytes)
 			}}
 		);
+		// A location that changes in each iteration. Unlike the counter, it is not reassigned in the post block.
+		if (insideLoop())
+			declareLocation(counter);
 	}
 
 	/// Opens a function in the current block, so that the rest of that block can call it. Its parameters and its
@@ -634,6 +648,8 @@ private:
 	/// A small value plus an offset that makes memory accesses overlap partially (1 to 3) or not at all (32).
 	std::string accessAddress(RandomBytes& _randomBytes)
 	{
+		if (m_options.addressThroughVariables && !m_locations.empty())
+			return pickLocation(_randomBytes);
 		static std::uint8_t constexpr offsets[] = {0, 0, 1, 2, 3, 32};
 		std::string const base = smallValue(_randomBytes);
 		std::uint8_t const offset = offsets[_randomBytes.pick(std::size(offsets))];
@@ -646,8 +662,10 @@ private:
 	{
 		static std::uint8_t constexpr distances[] = {0, 0, 0, 0, 0, 1, 2, 3};
 		std::string const address = accessAddress(_randomBytes);
-		std::uint8_t const distance = distances[_randomBytes.pick(std::size(distances))];
 		++m_statistics.storageSlots;
+		if (m_options.addressThroughVariables)
+			return address;
+		std::uint8_t const distance = distances[_randomBytes.pick(std::size(distances))];
 		m_statistics.storageSlotsWithSubtraction += distance == 0 ? 0 : 1;
 		return distance == 0 ? address : fmt::format("sub({}, {})", address, distance);
 	}
@@ -696,6 +714,7 @@ private:
 	/// Locations picked since reassign cleared it, for the statistics
 	std::set<std::string> m_pickedLocations;
 	GeneratorStatistics& m_statistics;
+	GeneratorOptions const m_options;
 	/// The complete functions in scope
 	std::vector<Function> m_functions;
 	/// The functions being built, the innermost last
@@ -704,6 +723,7 @@ private:
 	std::size_t m_numFunctions = 0;
 	std::size_t m_nextVariableIndex = 0;
 	std::size_t m_maxDepth = 0;
+	bool m_endWithRevert = false;
 };
 
 }
@@ -821,11 +841,12 @@ fuzztest::Domain<std::vector<Instruction>> instructionsDomain()
 
 std::string buildProgram(
 	std::vector<Instruction> const& _instructions,
-	GeneratorStatistics* const _statistics
+	GeneratorStatistics* const _statistics,
+	GeneratorOptions const& _options
 )
 {
 	GeneratorStatistics unused;
-	return ProgramBuilder{_statistics ? *_statistics : unused}.build(_instructions);
+	return ProgramBuilder{_statistics ? *_statistics : unused, _options}.build(_instructions);
 }
 
 bytes toCalldata(CalldataWords const& _words)
