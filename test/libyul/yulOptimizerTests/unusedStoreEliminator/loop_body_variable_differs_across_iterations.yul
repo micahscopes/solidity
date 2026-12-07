@@ -1,5 +1,7 @@
 // `s` is declared once but differs in each iteration, so the next iteration's `sstore(s, 0)` does not
 // cover `sstore(s, 1)`, which the `sload(0)` there reads. `sstore(s, 1)` must NOT be removed.
+// The store is wrong to remove because the next loop iteration reads it, and the value it reads ends up in the
+// revert data.
 {
     let i := 0
     for { } lt(i, 2) { i := add(i, 1) }
