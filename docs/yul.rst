@@ -752,8 +752,8 @@ This document does not want to be a full description of the Ethereum virtual mac
 Please refer to a different document if you are interested in the precise semantics.
 
 Opcodes marked with ``-`` do not return a result and all others return exactly one value.
-Opcodes marked with ``F``, ``H``, ``B``, ``C``, ``I``, ``L``, ``P``, ``N``, ``O`` and ``A`` are present since
-Frontier, Homestead, Byzantium, Constantinople, Istanbul, London, Paris, Cancun, Osaka or Amsterdam respectively.
+Opcodes marked with ``F``, ``H``, ``B``, ``C``, ``I``, ``L``, ``P``, ``N``, ``O``, ``A`` and ``G`` are present since
+Frontier, Homestead, Byzantium, Constantinople, Istanbul, London, Paris, Cancun, Osaka, Amsterdam or Bogota respectively.
 
 In the following, ``mem[a...b)`` signifies the bytes of memory starting at position ``a`` up to
 but not including position ``b``, ``storage[p]`` signifies the storage contents at slot ``p``, and
@@ -951,6 +951,34 @@ the ``dup`` and ``swap`` instructions as well as ``jump`` instructions, labels a
 +-------------------------+-----+---+-----------------------------------------------------------------+
 | gaslimit()              |     | F | block gas limit of the current block                            |
 +-------------------------+-----+---+-----------------------------------------------------------------+
+| approve(p, s, scope)    | `-` | G | end execution like return(p, s) and approve the execution       |
+|                         |     |   | and/or payment of the frame transaction depending on scope      |
+|                         |     |   | (EIP-8141)                                                      |
++-------------------------+-----+---+-----------------------------------------------------------------+
+| txparam(param)          |     | G | transaction-scoped parameter param of a frame transaction       |
+|                         |     |   | (EIP-8141)                                                      |
++-------------------------+-----+---+-----------------------------------------------------------------+
+| framedataload(o, i)     |     | G | 32 bytes of the data of frame i starting at byte o, padded with |
+|                         |     |   | zeros (EIP-8141)                                                |
++-------------------------+-----+---+-----------------------------------------------------------------+
+| framedatacopy(t, f, s,  | `-` | G | copy s bytes of the data of frame i starting at byte f to       |
+| i)                      |     |   | mem[t...(t+s)) (EIP-8141)                                       |
++-------------------------+-----+---+-----------------------------------------------------------------+
+| frameparam(i, param)    |     | G | parameter param of frame i (EIP-8141)                           |
++-------------------------+-----+---+-----------------------------------------------------------------+
+| hasclaim(verifier, key, |     | G | 1 if a proof frame of the transaction proves the claim of key   |
+| msg)                    |     |   | and msg with the given verifier, 0 otherwise (EIP-8141)         |
++-------------------------+-----+---+-----------------------------------------------------------------+
+| txtrace(param, i)       |     | G | entry i of the part of the state difference of the transaction  |
+|                         |     |   | selected by param (EIP-7906)                                    |
++-------------------------+-----+---+-----------------------------------------------------------------+
+| eventdatacopy(e, t, f,  | `-` | G | copy s bytes of the data of event e starting at byte f to       |
+| s)                      |     |   | mem[t...(t+s)) (EIP-7906)                                       |
++-------------------------+-----+---+-----------------------------------------------------------------+
+| setcodefrom(a)          |     | G | set the code of the current account to the code of account a    |
+|                         |     |   | when the frame ends, 1 if a is a valid source and 0 otherwise   |
+|                         |     |   | (EIP-8298)                                                      |
++-------------------------+-----+---+-----------------------------------------------------------------+
 
 .. _yul-call-return-area:
 
@@ -971,6 +999,20 @@ the ``dup`` and ``swap`` instructions as well as ``jump`` instructions, labels a
   This change is described in `EIP-4399 <https://eips.ethereum.org/EIPS/eip-4399>`_.
   Please note that irrelevant to which EVM version is selected in the compiler, the semantics of
   instructions depend on the final chain of deployment.
+
+.. note::
+  The instructions marked with ``G`` are part of proposals that are not final yet:
+  ``approve``, ``txparam``, ``framedataload``, ``framedatacopy``, ``frameparam`` and ``hasclaim``
+  belong to the frame transactions of `EIP-8141 <https://eips.ethereum.org/EIPS/eip-8141>`_,
+  ``txtrace`` and ``eventdatacopy`` to `EIP-7906 <https://eips.ethereum.org/EIPS/eip-7906>`_ and
+  ``setcodefrom`` to `EIP-8298 <https://eips.ethereum.org/EIPS/eip-8298>`_.
+  The instructions of EIP-8141 and EIP-7906 end the execution with an exceptional halt
+  when they are executed outside of a frame transaction (and, for ``txtrace`` and ``eventdatacopy``,
+  outside of an assertion frame).
+  ``approve`` ends the current call frame successfully like ``return``, so code that follows it is unreachable.
+  ``approve`` and ``setcodefrom`` are not allowed in ``view`` and ``pure`` functions and the remaining
+  instructions of this group are not allowed in ``pure`` functions.
+  The numbers of the parameters of ``txparam``, ``frameparam`` and ``txtrace`` are specified by the proposals.
 
 .. warning::
     From version 0.8.18 and up, the use of ``selfdestruct`` in both Solidity and Yul will trigger a
@@ -1314,7 +1356,7 @@ Complete ERC20 Example
                     returnTrue()
                 }
                 case 0x095ea7b3 /* "approve(address,uint256)" */ {
-                    approve(decodeAsAddress(0), decodeAsUint(1))
+                    approveSpender(decodeAsAddress(0), decodeAsUint(1))
                     returnTrue()
                 }
                 case 0xdd62ed3e /* "allowance(address,address)" */ {
@@ -1338,7 +1380,7 @@ Complete ERC20 Example
                 function transfer(to, amount) {
                     executeTransfer(caller(), to, amount)
                 }
-                function approve(spender, amount) {
+                function approveSpender(spender, amount) {
                     revertIfZeroAddress(spender)
                     setAllowance(caller(), spender, amount)
                     emitApproval(caller(), spender, amount)

@@ -1,6 +1,7 @@
 ### 0.9.1 (unreleased)
 
 Language Features:
+* Yul: Introduce builtins `approve()`, `txparam()`, `framedataload()`, `framedatacopy()`, `frameparam()` and `hasclaim()` for the opcodes of the frame transactions of EIP-8141, `txtrace()` and `eventdatacopy()` for EIP-7906 and `setcodefrom()` for EIP-8298, available since the Bogota EVM version.
 
 Compiler Features:
 * EVM: Support for the experimental EVM version "Bogota".
