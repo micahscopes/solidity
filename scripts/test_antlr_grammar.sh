@@ -83,6 +83,9 @@ done < <(
       grep -v -E 'inlineAssembly/clz_pre_osaka.sol' |
       # Skipping a test with "let slotnum := ..."
       grep -v -E 'inlineAssembly/slotnum_pre_amsterdam_function.sol' |
+      # Skipping tests that use the names of the builtins of the Bogota EVM version as identifiers
+      grep -v -E 'inlineAssembly/bogota_builtins_as_identifiers_pre_bogota.sol' |
+      grep -v -E 'inlineAssembly/bogota_builtins_reserved.sol' |
       # Skipping tests with "let tstore/tload := ..."
       grep -v -E 'inlineAssembly/tload_tstore_not_reserved_before_cancun.sol' |
       # Skipping license error, unrelated to the grammar
