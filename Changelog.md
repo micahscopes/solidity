@@ -3,6 +3,7 @@
 Language Features:
 
 Compiler Features:
+* EVM: Support for the experimental EVM version "Bogota".
 
 Bugfixes:
 
