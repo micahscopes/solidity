@@ -138,6 +138,10 @@ namespace GasCosts
 	static unsigned const callStipend = 2300;                  // GAS_CALL_STIPEND
 	static unsigned const callValueTransferGas = 9000;         // GAS_CALL_VALUE
 	static unsigned const callNewAccountGas = 25000;           // GAS_NEW_ACCOUNT / GAS_SELF_DESTRUCT_NEW_ACCOUNT
+	/// Upper bound for SETCODEFROM according to EIP-8298 with the gas parameters of EIP-8038:
+	/// cold source account (3000) and its code read (100), current account access (100) and account write (9000).
+	/// The final numbers depend on the gas schedule of the fork that includes the EIP.
+	static unsigned const setCodeFromMaxGas = 12200;
 	inline unsigned selfdestructGas(langutil::EVMVersion _evmVersion) // GAS_SELF_DESTRUCT
 	{
 		if (_evmVersion >= langutil::EVMVersion::berlin())

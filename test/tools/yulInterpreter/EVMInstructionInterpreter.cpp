@@ -423,6 +423,42 @@ u256 EVMInstructionInterpreter::eval(
 		BOOST_THROW_EXCEPTION(ExplicitlyTerminated());
 	case Instruction::POP:
 		return 0;
+	// --------------- frame transactions (placeholders) ---------------
+	// The interpreter has no notion of a frame transaction. The transaction and frame parameters are
+	// arbitrary but deterministic values, frames have no data, no claims are proved, the
+	// transaction trace is empty and no code can be adopted.
+	case Instruction::APPROVE:
+		m_state.returndata = {};
+		if (accessMemory(arg[0], arg[1]))
+			m_state.returndata = m_state.readMemory(arg[0], arg[1]);
+		logTrace(_instruction, arg, m_state.returndata);
+		BOOST_THROW_EXCEPTION(ExplicitlyTerminatedWithReturn());
+	case Instruction::TXPARAM:
+	case Instruction::FRAMEPARAM:
+		return u256(keccak256(h256(arg[0]))) & 0xffffff;
+	case Instruction::FRAMEDATALOAD:
+	case Instruction::HASCLAIM:
+	case Instruction::TXTRACE:
+		return 0;
+	case Instruction::SETCODEFROM:
+		logTrace(_instruction, arg);
+		return 0;
+	case Instruction::FRAMEDATACOPY:
+		if (accessMemory(arg[0], arg[2]))
+			copyZeroExtended(
+				m_state.memory, bytes{},
+				size_t(arg[0]), size_t(arg[1]), size_t(arg[2])
+			);
+		logTrace(_instruction, arg);
+		return 0;
+	case Instruction::EVENTDATACOPY:
+		if (accessMemory(arg[1], arg[3]))
+			copyZeroExtended(
+				m_state.memory, bytes{},
+				size_t(arg[1]), size_t(arg[2]), size_t(arg[3])
+			);
+		logTrace(_instruction, arg);
+		return 0;
 	// --------------- invalid in strict assembly ---------------
 	case Instruction::JUMP:
 	case Instruction::JUMPI:

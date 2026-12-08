@@ -185,6 +185,16 @@ enum class Instruction: uint8_t
 	LOG3,                     ///< Makes a log entry; 3 topics.
 	LOG4,                     ///< Makes a log entry; 4 topics.
 
+	SETCODEFROM = 0xa7,       ///< set the code hash of the current account to that of another account (EIP-8298)
+	APPROVE = 0xaa,           ///< approve execution and/or payment of a frame transaction and end the call frame like RETURN (EIP-8141)
+	TXPARAM = 0xb0,           ///< get a transaction-scoped parameter of a frame transaction (EIP-8141)
+	FRAMEDATALOAD,            ///< load a word of the data of a frame (EIP-8141)
+	FRAMEDATACOPY,            ///< copy the data of a frame to memory (EIP-8141)
+	FRAMEPARAM,               ///< get a parameter of a frame (EIP-8141)
+	HASCLAIM,                 ///< check whether the transaction proves a claim of a verifier (EIP-8141)
+	TXTRACE = 0xb6,           ///< read the state difference of the current transaction (EIP-7906)
+	EVENTDATACOPY,            ///< copy the data of an event emitted by the current transaction to memory (EIP-7906)
+
 	CREATE = 0xf0,            ///< create a new account with associated code
 	CALL,                     ///< message-call into an account
 	CALLCODE,                 ///< message-call with another account's code only
