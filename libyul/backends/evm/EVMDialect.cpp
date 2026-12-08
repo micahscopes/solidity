@@ -139,6 +139,29 @@ std::set<std::string, std::less<>> createReservedIdentifiers(langutil::EVMVersio
 		return _instr == evmasm::Instruction::SLOTNUM && !_evmVersion.hasSlotNum();
 	};
 
+	// We allow creating functions or identifiers in Yul with the names of the instructions of the
+	// frame transaction proposals (EIP-8141, EIP-7906 and EIP-8298) for VMs before bogota.
+	auto bogotaException = [&](evmasm::Instruction _instr) -> bool
+	{
+		switch (_instr)
+		{
+		case evmasm::Instruction::APPROVE:
+		case evmasm::Instruction::TXPARAM:
+		case evmasm::Instruction::FRAMEDATALOAD:
+		case evmasm::Instruction::FRAMEDATACOPY:
+		case evmasm::Instruction::FRAMEPARAM:
+		case evmasm::Instruction::HASCLAIM:
+			return !_evmVersion.hasFrameTransactions();
+		case evmasm::Instruction::TXTRACE:
+		case evmasm::Instruction::EVENTDATACOPY:
+			return !_evmVersion.hasTransactionTrace();
+		case evmasm::Instruction::SETCODEFROM:
+			return !_evmVersion.hasSetCodeFrom();
+		default:
+			return false;
+		}
+	};
+
 	std::set<std::string, std::less<>> reserved;
 	for (auto const& instr: evmasm::c_instructions)
 	{
@@ -151,7 +174,8 @@ std::set<std::string, std::less<>> createReservedIdentifiers(langutil::EVMVersio
 			!mcopyException(instr.second) &&
 			!transientStorageException(instr.second) &&
 			!clzException(instr.second) &&
-			!slotNumException(instr.second)
+			!slotNumException(instr.second) &&
+			!bogotaException(instr.second)
 		)
 			reserved.emplace(name);
 	}
