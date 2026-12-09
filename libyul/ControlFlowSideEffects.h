@@ -62,7 +62,7 @@ struct ControlFlowSideEffects
 			else
 			{
 				controlFlowSideEffects.canTerminate = true;
-				controlFlowSideEffects.canRevert = false;
+				controlFlowSideEffects.canRevert = _instruction == evmasm::Instruction::APPROVE;
 			}
 		}
 

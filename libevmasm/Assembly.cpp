@@ -241,9 +241,15 @@ AssemblyItem Assembly::createAssemblyItemFromJSON(Json const& _json, std::vector
 
 	AssemblyItem result(0);
 
-	if (c_instructions.count(name))
+	if (auto const instruction = c_instructions.find(name); instruction != c_instructions.end())
 	{
-		AssemblyItem item{c_instructions.at(name), langutil::DebugData::create(location)};
+		solRequire(
+			m_evmVersion.hasOpcode(instruction->second),
+			AssemblyImportException,
+			"Instruction '" + name + "' is not available in EVM version '" +
+			m_evmVersion.name() + "'."
+		);
+		AssemblyItem item{instruction->second, langutil::DebugData::create(location)};
 		if (!jumpType.empty())
 		{
 			if (item.instruction() == Instruction::JUMP || item.instruction() == Instruction::JUMPI)

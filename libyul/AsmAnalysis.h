@@ -119,7 +119,11 @@ private:
 	Scope& scope(Block const* _block);
 	void expectValidIdentifier(YulName _identifier, langutil::SourceLocation const& _location);
 
-	bool validateInstructions(evmasm::Instruction _instr, langutil::SourceLocation const& _location);
+	bool validateInstructions(
+		evmasm::Instruction _instr,
+		std::string_view _name,
+		langutil::SourceLocation const& _location
+	);
 	bool validateInstructions(std::string_view _instrIdentifier, langutil::SourceLocation const& _location);
 	bool validateInstructions(FunctionCall const& _functionCall);
 
