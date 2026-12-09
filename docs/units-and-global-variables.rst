@@ -170,7 +170,7 @@ The members that read a field of a frame (``FRAMEPARAM``) take the index of the 
 
 - ``tx.frametarget(uint256 index) returns (address)``: the target of the frame, which is the sender if the frame has no target
 - ``tx.framegaslimit(uint256 index) returns (uint256)``: the execution gas limit of the frame
-- ``tx.framemode(uint256 index) returns (uint256)``: the mode: ``0`` default, ``1`` verify, ``2`` sender, ``3`` proof
+- ``tx.framemode(uint256 index) returns (uint256)``: the mode: ``0`` default, ``1`` verify, ``2`` sender, ``3`` proof, and ``4`` assert (EIP-7906)
 - ``tx.frameflags(uint256 index) returns (uint256)``: the flags of the frame
 - ``tx.framedatalength(uint256 index) returns (uint256)``: the length of the data of the frame, also for a proof frame
 - ``tx.framestatus(uint256 index) returns (uint256)``: ``0`` failure, ``1`` success, ``2`` skipped. Halts for the executing frame and for later frames.
