@@ -214,6 +214,25 @@ The claim check and the approval:
         }
     }
 
+The transaction trace (`EIP-7906 <https://eips.ethereum.org/EIPS/eip-7906>`_, ``TXTRACE`` and ``EVENTDATACOPY``) reads the
+net difference between the state at the start of the transaction and the current state, and the events of the transaction.
+These members halt the EVM exceptionally outside of an assertion frame. Values and counts:
+
+- ``tx.balancechanges``, ``tx.slotchanges``, ``tx.codechanges``, ``tx.noncechanges`` (``uint256``): the number of addresses with a net change of the balance, of (address, slot) pairs with a net change of the storage, of addresses with a net change of the code hash, and of addresses with a net change of the nonce
+- ``tx.eventcount`` (``uint256``): the number of events emitted by the transaction
+- ``tx.gasprecharge`` (``uint256``): the amount deducted from the gas payer
+- ``tx.gaspayer`` (``address``): the address that is charged the gas pre-charge, which is zero before a frame approved payment
+
+The entries of the lists take an index smaller than the matching count; an index out of range halts:
+
+- ``tx.balanceaddress(uint256 index) returns (address)``, ``tx.balancebefore(uint256 index) returns (uint256)``, ``tx.balanceafter(uint256 index) returns (uint256)``
+- ``tx.slotaddress(uint256 index) returns (address)``, ``tx.slotbefore(uint256 index) returns (bytes32)``, ``tx.slotafter(uint256 index) returns (bytes32)``, ``tx.slotkey(uint256 index) returns (bytes32)``
+- ``tx.codeaddress(uint256 index) returns (address)``, ``tx.codebefore(uint256 index) returns (bytes32)``, ``tx.codeafter(uint256 index) returns (bytes32)``
+- ``tx.nonceaddress(uint256 index) returns (address)``, ``tx.noncebefore(uint256 index) returns (uint256)``, ``tx.nonceafter(uint256 index) returns (uint256)``
+- ``tx.eventaddress(uint256 index) returns (address)``, ``tx.eventtopiccount(uint256 index) returns (uint256)``, ``tx.eventdatalength(uint256 index) returns (uint256)``
+- ``tx.eventtopic0(uint256 index)``, ``tx.eventtopic1(uint256 index)``, ``tx.eventtopic2(uint256 index)``, ``tx.eventtopic3(uint256 index)`` (``bytes32``): a topic of the event. These halt if the event has no such topic.
+- ``tx.eventdata(uint256 index) returns (bytes memory)``: a copy of the non-indexed data of the event in memory
+
 .. index:: abi, encoding, packed
 
 ABI Encoding and Decoding Functions
@@ -451,6 +470,13 @@ Furthermore, all functions of the current contract are callable directly includi
     The deprecation is still in effect and the compiler will still emit warnings on its use.
     Any use in newly deployed contracts is strongly discouraged even if the new behavior is taken into account.
     Future changes to the EVM might further reduce the functionality of the opcode.
+
+``setcodefrom(address source) returns (bool)``
+    Records the code hash of the account ``source`` as the new code of the current contract, which takes effect when the
+    frame that calls it ends successfully (`EIP-8298 <https://eips.ethereum.org/EIPS/eip-8298>`_, ``EVM >= Bogota``, experimental).
+    The result is ``false`` and nothing is recorded if ``source`` is not a valid source, for example if it has no code, if its code
+    starts with ``0xEF``, or if it was created in the current transaction. The call halts the EVM exceptionally in a static call
+    and in a call made with ``delegatecall``. The function is not declared for earlier EVM versions.
 
 .. note::
     Prior to version 0.5.0, there was a function called ``suicide`` with the same
