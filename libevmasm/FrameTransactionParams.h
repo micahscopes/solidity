@@ -15,6 +15,8 @@
 	along with solidity.  If not, see <http://www.gnu.org/licenses/>.
 */
 // SPDX-License-Identifier: GPL-3.0
+/** Selector enums for frame transaction and transaction trace instructions. */
+
 #pragma once
 
 namespace solidity::evmasm

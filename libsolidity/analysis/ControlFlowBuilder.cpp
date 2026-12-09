@@ -312,8 +312,10 @@ bool ControlFlowBuilder::visit(FunctionCall const& _functionCall)
 				_functionCall.expression().accept(*this);
 				ASTNode::listAccept(_functionCall.arguments(), *this);
 
-				auto instruction = functionType->kind() == FunctionType::Kind::TxApprove ?
-					evmasm::Instruction::APPROVE : evmasm::Instruction::REVERT;
+				evmasm::Instruction const instruction =
+					functionType->kind() == FunctionType::Kind::TxApprove ?
+						evmasm::Instruction::APPROVE :
+						evmasm::Instruction::REVERT;
 				applyControlFlowSideEffects(
 					yul::ControlFlowSideEffects::fromInstruction(instruction)
 				);
