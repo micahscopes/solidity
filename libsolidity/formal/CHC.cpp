@@ -50,6 +50,12 @@ using namespace solidity::smtutil;
 using namespace solidity::frontend;
 using namespace solidity::frontend::smt;
 
+namespace
+{
+// Zero is an ordinary return and positive values identify failing verification targets.
+s256 const approvalExit = -1;
+}
+
 CHC::CHC(
 	EncodingContext& _context,
 	UniqueErrorReporter& _errorReporter,
@@ -600,6 +606,34 @@ void CHC::endVisit(FunctionCall const& _funCall)
 		visitAssert(_funCall);
 		SMTEncoder::endVisit(_funCall);
 		break;
+	case FunctionType::Kind::TxApprove:
+	{
+		createExpr(_funCall);
+		// A successful approval keeps the current state and exits the EVM call,
+		// including any Solidity callers within that call. A failed approval rolls back.
+		if (m_currentFunction && !m_currentFunction->isConstructor())
+		{
+			solAssert(m_errorDest, "");
+			auto previousError = errorFlag().currentValue();
+			auto previousState = state().state();
+			// Payment approval can change balances. The fee accounting is abstracted.
+			state().newBalances();
+			auto validBalance = smt::symbolicUnknownConstraints(
+				state().balance(), TypeProvider::uint256()
+			);
+			auto approval = errorFlag().increaseIndex() == approvalExit;
+			connectBlocks(
+				m_currentBlock,
+				predicate(*m_errorDest),
+				currentPathConditions() && approval && validBalance
+			);
+			m_context.addAssertion(errorFlag().increaseIndex() == previousError);
+			state().newState();
+			m_context.addAssertion(state().state() == previousState);
+		}
+		addPathImpliedExpression(smtutil::Expression(false));
+		break;
+	}
 	case FunctionType::Kind::Internal:
 		internalFunctionCall(_funCall);
 		break;
@@ -899,10 +933,12 @@ void CHC::internalFunctionCall(
 	m_context.addAssertion(predicate(_funDef, m_currentContract, _boundArgumentCall, _funType, _arguments, _contractAddressValue));
 
 	solAssert(m_errorDest, "");
+	auto outcome = errorFlag().currentValue();
+	auto exitsCall = state().evmVersion().hasFrameTransactions() ? outcome != 0 : outcome > 0;
 	connectBlocks(
 		m_currentBlock,
 		predicate(*m_errorDest),
-		errorFlag().currentValue() > 0 && currentPathConditions()
+		exitsCall && currentPathConditions()
 	);
 	m_context.addAssertion(smtutil::Expression::implies(currentPathConditions(), errorFlag().currentValue() == 0));
 	m_context.addAssertion(errorFlag().increaseIndex() == 0);
@@ -1138,7 +1174,24 @@ void CHC::externalFunctionCallToTrustedCode(FunctionCall const& _funCall)
 		predicate(*m_errorDest),
 		(errorFlag().currentValue() > 0)
 	);
-	m_context.addAssertion(errorFlag().currentValue() == 0);
+	if (state().evmVersion().hasFrameTransactions())
+	{
+		auto outcome = errorFlag().currentValue();
+		m_context.addAssertion(outcome == 0 || outcome == approvalExit);
+		m_context.addAssertion(errorFlag().increaseIndex() == 0);
+		// Approval can return an arbitrary payload instead of ABI-encoded Solidity return values.
+		for (auto const& var: function->returnParameters())
+		{
+			auto const& symbolic = m_context.variable(*var);
+			auto previousValue = symbolic->currentValue();
+			m_context.addAssertion(smtutil::Expression::implies(
+				outcome == 0, symbolic->increaseIndex() == previousValue
+			));
+			m_context.setUnknownValue(*symbolic);
+		}
+	}
+	else
+		m_context.addAssertion(errorFlag().currentValue() == 0);
 
 	if (!usesStaticCall(_funCall))
 		if (encodeExternalCallsAsTrusted())
@@ -1579,6 +1632,12 @@ void CHC::defineExternalFunctionInterface(FunctionDefinition const& _function, C
 
 	errorFlag().increaseIndex();
 	m_context.addAssertion(summaryCall(_function));
+	if (state().evmVersion().hasFrameTransactions())
+	{
+		auto outcome = errorFlag().currentValue();
+		auto const remainingError = smtutil::Expression::ite(outcome == approvalExit, 0, outcome);
+		m_context.addAssertion(errorFlag().increaseIndex() == remainingError);
+	}
 
 	connectBlocks(functionPred, externalSummary(_function));
 }
@@ -2344,7 +2403,9 @@ std::optional<std::string> CHC::generateCounterexample(CHCSolverInterface::CexGr
 					path.emplace_back("State: " + modelMsg);
 			}
 		}
-		std::string txCex = summaryPredicate->formatSummaryCall(summaryArgs, m_charStreamProvider);
+		std::string txCex = summaryPredicate->formatSummaryCall(
+			summaryArgs, m_charStreamProvider, state().txMemberTypes()
+		);
 
 		std::list<std::string> calls;
 		auto dfs = [&](unsigned parent, unsigned node, unsigned depth, auto&& _dfs) -> void {
@@ -2359,7 +2420,12 @@ std::optional<std::string> CHC::generateCounterexample(CHCSolverInterface::CexGr
 
 			bool appendTxVars = pred->isConstructorSummary() || pred->isFunctionSummary() || pred->isExternalCallUntrusted();
 
-			calls.push_front(std::string(depth * 4, ' ') + pred->formatSummaryCall(nodeArgs(node), m_charStreamProvider, appendTxVars));
+			calls.push_front(
+				std::string(depth * 4, ' ') +
+				pred->formatSummaryCall(
+					nodeArgs(node), m_charStreamProvider, state().txMemberTypes(), appendTxVars
+				)
+			);
 			if (pred->isInternalCall())
 				calls.front() += " -- internal call";
 			else if (pred->isExternalCallTrusted())
