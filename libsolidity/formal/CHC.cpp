@@ -934,7 +934,8 @@ void CHC::internalFunctionCall(
 
 	solAssert(m_errorDest, "");
 	auto const outcome = errorFlag().currentValue();
-	auto const exitsCall = state().evmVersion().hasFrameTransactions() ? outcome != 0 : outcome > 0;
+	auto const exitsCall =
+		state().evmVersion().hasFrameTransactions() ? outcome != 0 : outcome > 0;
 	connectBlocks(
 		m_currentBlock,
 		predicate(*m_errorDest),
