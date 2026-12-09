@@ -5,3 +5,5 @@ contract C {
 // ====
 // EVMVersion: >=@future
 // ----
+// TypeError 2527: (59-72): Function declared as pure, but this expression (potentially) reads from the environment or state and thus requires "view".
+// TypeError 2527: (120-146): Function declared as pure, but this expression (potentially) reads from the environment or state and thus requires "view".

@@ -6,4 +6,4 @@ contract C {
 // ====
 // EVMVersion: >=@future
 // ----
-// Warning 2319: (156-229): This declaration shadows a builtin symbol.
+// Warning 2319: (157-230): This declaration shadows a builtin symbol.

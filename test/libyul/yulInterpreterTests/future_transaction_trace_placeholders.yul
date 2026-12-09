@@ -8,3 +8,9 @@
 // ====
 // EVMVersion: >=@future
 // ----
+// Trace:
+//   EVENTDATACOPY(0, 32, 0, 32)
+//   SETCODEFROM(4660)
+// Memory dump:
+// Storage dump:
+// Transient storage dump:
