@@ -34,3 +34,5 @@ contract C {
 // DeclarationError 4619: (477-490): Function "eventdatacopy" not found.
 // DeclarationError 4619: (520-531): Function "setcodefrom" not found.
 // TypeError 3950: (520-534): Expected expression to evaluate to one value, but got 0 values instead.
+// DeclarationError 4619: (552-567): Function "setselfdelegate" not found.
+// TypeError 3950: (552-570): Expected expression to evaluate to one value, but got 0 values instead.

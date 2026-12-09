@@ -17,3 +17,4 @@ contract C {
 // Warning 5470: (130-137): "txparam" will be promoted to Yul reserved identifier in the future and will not be allowed anymore as an identifier.
 // Warning 5470: (155-190): "hasclaim" will be promoted to Yul reserved identifier in the future and will not be allowed anymore as an identifier.
 // Warning 5470: (203-237): "txtrace" will be promoted to Yul reserved identifier in the future and will not be allowed anymore as an identifier.
+// Warning 5470: (250-292): "setselfdelegate" will be promoted to Yul reserved identifier in the future and will not be allowed anymore as an identifier.

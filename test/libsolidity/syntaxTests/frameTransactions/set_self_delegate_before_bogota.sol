@@ -6,3 +6,4 @@ contract C {
 // ====
 // EVMVersion: <bogota
 // ----
+// DeclarationError 7576: (85-100): Undeclared identifier.
