@@ -1,0 +1,823 @@
+
+======= input.sol:Approve =======
+EVM assembly:
+  mstore(0x40, 0x80)
+  callvalue
+  dup1
+  iszero
+  tag_1
+  jumpi
+  revert(0x00, 0x00)
+tag_1:
+  pop
+  dataSize(sub_0)
+  dup1
+  dataOffset(sub_0)
+  0x00
+  codecopy
+  0x00
+  return
+stop
+
+sub_0: assembly {
+      mstore(0x40, 0x80)
+      callvalue
+      dup1
+      iszero
+      tag_1
+      jumpi
+      revert(0x00, 0x00)
+    tag_1:
+      pop
+      jumpi(tag_2, lt(calldatasize, 0x04))
+      shr(0xe0, calldataload(0x00))
+      dup1
+      0x6af833fa
+      eq
+      tag_3
+      jumpi
+      dup1
+      0xfa25c407
+      eq
+      tag_4
+      jumpi
+    tag_2:
+      revert(0x00, 0x00)
+    tag_3:
+      tag_5
+      tag_6
+      calldatasize
+      0x04
+      tag_7
+      jump	// in
+    tag_6:
+      dup1
+      0x00
+      0x00
+      approve
+    tag_5:
+      stop
+    tag_4:
+      tag_5
+      tag_10
+      calldatasize
+      0x04
+      tag_11
+      jump	// in
+    tag_10:
+      dup2
+      dup2
+      dup1
+      mload
+      swap1
+      0x20
+      add
+      approve
+      pop
+      pop
+      jump	// out
+    tag_7:
+      0x00
+      0x20
+      dup3
+      dup5
+      sub
+      slt
+      iszero
+      tag_18
+      jumpi
+      0x00
+      0x00
+      revert
+    tag_18:
+      pop
+      calldataload
+      swap2
+      swap1
+      pop
+      jump	// out
+    tag_15:
+      0x4e487b71
+      0xe0
+      shl
+      0x00
+      mstore
+      0x41
+      0x04
+      mstore
+      0x24
+      0x00
+      revert
+    tag_11:
+      0x00
+      0x00
+      0x40
+      dup4
+      dup6
+      sub
+      slt
+      iszero
+      tag_21
+      jumpi
+      0x00
+      0x00
+      revert
+    tag_21:
+      dup3
+      calldataload
+      swap2
+      pop
+      0x20
+      dup4
+      add
+      calldataload
+      0xffffffffffffffff
+      dup2
+      gt
+      iszero
+      tag_22
+      jumpi
+      0x00
+      0x00
+      revert
+    tag_22:
+      dup4
+      add
+      0x1f
+      dup2
+      add
+      dup6
+      sgt
+      tag_23
+      jumpi
+      0x00
+      0x00
+      revert
+    tag_23:
+      dup1
+      calldataload
+      0xffffffffffffffff
+      dup2
+      gt
+      iszero
+      tag_25
+      jumpi
+      tag_25
+      tag_15
+      jump	// in
+    tag_25:
+      0x40
+      mload
+      0x1f
+      dup3
+      add
+      not(0x1f)
+      swap1
+      dup2
+      and
+      0x3f
+      add
+      and
+      dup2
+      add
+      0xffffffffffffffff
+      dup2
+      gt
+      dup3
+      dup3
+      lt
+      or
+      iszero
+      tag_27
+      jumpi
+      tag_27
+      tag_15
+      jump	// in
+    tag_27:
+      0x40
+      mstore
+      dup2
+      dup2
+      mstore
+      dup3
+      dup3
+      add
+      0x20
+      add
+      dup8
+      lt
+      iszero
+      tag_28
+      jumpi
+      0x00
+      0x00
+      revert
+    tag_28:
+      dup2
+      0x20
+      dup5
+      add
+      0x20
+      dup4
+      add
+      calldatacopy
+      0x00
+      0x20
+      dup4
+      dup4
+      add
+      add
+      mstore
+      dup1
+      swap4
+      pop
+      pop
+      pop
+      pop
+      swap3
+      pop
+      swap3
+      swap1
+      pop
+      jump	// out
+}
+
+
+======= input.sol:Claim =======
+EVM assembly:
+  mstore(0x40, 0x80)
+  callvalue
+  dup1
+  iszero
+  tag_1
+  jumpi
+  revert(0x00, 0x00)
+tag_1:
+  pop
+  dataSize(sub_0)
+  dup1
+  dataOffset(sub_0)
+  0x00
+  codecopy
+  0x00
+  return
+stop
+
+sub_0: assembly {
+      mstore(0x40, 0x80)
+      callvalue
+      dup1
+      iszero
+      tag_1
+      jumpi
+      revert(0x00, 0x00)
+    tag_1:
+      pop
+      jumpi(tag_2, lt(calldatasize, 0x04))
+      shr(0xe0, calldataload(0x00))
+      dup1
+      0xfe8f49cb
+      eq
+      tag_3
+      jumpi
+    tag_2:
+      revert(0x00, 0x00)
+    tag_3:
+      tag_4
+      tag_5
+      calldatasize
+      0x04
+      tag_6
+      jump	// in
+    tag_5:
+      tag_7
+      jump	// in
+    tag_4:
+      mload(0x40)
+      swap1
+      iszero
+      iszero
+      dup2
+      mstore
+      0x20
+      add
+      mload(0x40)
+      dup1
+      swap2
+      sub
+      swap1
+      return
+    tag_7:
+      0x00
+      dup2
+      dup4
+      dup6
+      sub(shl(0xa0, 0x01), 0x01)
+      and
+      hasclaim
+      swap5
+      swap4
+      pop
+      pop
+      pop
+      pop
+      jump	// out
+    tag_6:
+      0x00
+      0x00
+      0x00
+      0x60
+      dup5
+      dup7
+      sub
+      slt
+      iszero
+      tag_13
+      jumpi
+      0x00
+      0x00
+      revert
+    tag_13:
+      dup4
+      calldataload
+      sub(shl(0xa0, 0x01), 0x01)
+      dup2
+      and
+      dup2
+      eq
+      tag_14
+      jumpi
+      0x00
+      0x00
+      revert
+    tag_14:
+      swap6
+      0x20
+      dup6
+      add
+      calldataload
+      swap6
+      pop
+      0x40
+      swap1
+      swap5
+      add
+      calldataload
+      swap4
+      swap3
+      pop
+      pop
+      pop
+      jump	// out
+}
+
+
+======= input.sol:FrameData =======
+EVM assembly:
+  mstore(0x40, 0x80)
+  callvalue
+  dup1
+  iszero
+  tag_1
+  jumpi
+  revert(0x00, 0x00)
+tag_1:
+  pop
+  dataSize(sub_0)
+  dup1
+  dataOffset(sub_0)
+  0x00
+  codecopy
+  0x00
+  return
+stop
+
+sub_0: assembly {
+      mstore(0x40, 0x80)
+      callvalue
+      dup1
+      iszero
+      tag_1
+      jumpi
+      revert(0x00, 0x00)
+    tag_1:
+      pop
+      jumpi(tag_2, lt(calldatasize, 0x04))
+      shr(0xe0, calldataload(0x00))
+      dup1
+      0x58382117
+      eq
+      tag_3
+      jumpi
+      dup1
+      0xf0ba8440
+      eq
+      tag_4
+      jumpi
+    tag_2:
+      revert(0x00, 0x00)
+    tag_3:
+      tag_5
+      tag_6
+      calldatasize
+      0x04
+      tag_7
+      jump	// in
+    tag_6:
+      tag_8
+      jump	// in
+    tag_5:
+      mload(0x40)
+      swap1
+      dup2
+      mstore
+      0x20
+      add
+    tag_9:
+      mload(0x40)
+      dup1
+      swap2
+      sub
+      swap1
+      return
+    tag_4:
+      tag_11
+      tag_12
+      calldatasize
+      0x04
+      tag_13
+      jump	// in
+    tag_12:
+      tag_14
+      jump	// in
+    tag_11:
+      mload(0x40)
+      tag_9
+      swap2
+      swap1
+      tag_16
+      jump	// in
+    tag_8:
+      0x00
+      dup3
+      dup3
+      framedataload
+      swap4
+      swap3
+      pop
+      pop
+      pop
+      jump	// out
+    tag_14:
+      0x60
+      dup2
+      0x04
+      dup2
+      frameparam
+      dup1
+      0x20
+      add
+      mload(0x40)
+      swap1
+      dup2
+      add
+      0x40
+      mstore
+      dup2
+      dup2
+      mstore
+      dup3
+      dup3
+      0x00
+      dup4
+      0x20
+      add
+      framedatacopy
+      swap5
+      swap4
+      pop
+      pop
+      pop
+      pop
+      jump	// out
+    tag_7:
+      0x00
+      0x00
+      0x40
+      dup4
+      dup6
+      sub
+      slt
+      iszero
+      tag_21
+      jumpi
+      0x00
+      0x00
+      revert
+    tag_21:
+      pop
+      pop
+      dup1
+      calldataload
+      swap3
+      0x20
+      swap1
+      swap2
+      add
+      calldataload
+      swap2
+      pop
+      jump	// out
+    tag_13:
+      0x00
+      0x20
+      dup3
+      dup5
+      sub
+      slt
+      iszero
+      tag_24
+      jumpi
+      0x00
+      0x00
+      revert
+    tag_24:
+      pop
+      calldataload
+      swap2
+      swap1
+      pop
+      jump	// out
+    tag_16:
+      0x20
+      dup2
+      mstore
+      0x00
+      dup3
+      mload
+      dup1
+      0x20
+      dup5
+      add
+      mstore
+      dup1
+      0x20
+      dup6
+      add
+      0x40
+      dup6
+      add
+      mcopy
+      0x00
+      0x40
+      dup3
+      dup6
+      add
+      add
+      mstore
+      0x40
+      0x1f
+      not
+      0x1f
+      dup4
+      add
+      and
+      dup5
+      add
+      add
+      swap2
+      pop
+      pop
+      swap3
+      swap2
+      pop
+      pop
+      jump	// out
+}
+
+
+======= input.sol:FrameParam =======
+EVM assembly:
+  mstore(0x40, 0x80)
+  callvalue
+  dup1
+  iszero
+  tag_1
+  jumpi
+  revert(0x00, 0x00)
+tag_1:
+  pop
+  dataSize(sub_0)
+  dup1
+  dataOffset(sub_0)
+  0x00
+  codecopy
+  0x00
+  return
+stop
+
+sub_0: assembly {
+      mstore(0x40, 0x80)
+      callvalue
+      dup1
+      iszero
+      tag_1
+      jumpi
+      revert(0x00, 0x00)
+    tag_1:
+      pop
+      jumpi(tag_2, lt(calldatasize, 0x04))
+      shr(0xe0, calldataload(0x00))
+      dup1
+      0x2c91d820
+      eq
+      tag_3
+      jumpi
+      dup1
+      0x5af1a616
+      eq
+      tag_4
+      jumpi
+    tag_2:
+      revert(0x00, 0x00)
+    tag_3:
+      tag_5
+      tag_6
+      calldatasize
+      0x04
+      tag_7
+      jump	// in
+    tag_6:
+      tag_8
+      jump	// in
+    tag_5:
+      mload(0x40)
+      swap1
+      dup2
+      mstore
+      0x20
+      add
+    tag_9:
+      mload(0x40)
+      dup1
+      swap2
+      sub
+      swap1
+      return
+    tag_4:
+      tag_11
+      tag_12
+      calldatasize
+      0x04
+      tag_7
+      jump	// in
+    tag_12:
+      tag_13
+      jump	// in
+    tag_11:
+      mload(0x40)
+      swap1
+      iszero
+      iszero
+      dup2
+      mstore
+      0x20
+      add
+      tag_9
+      jump
+    tag_8:
+      0x00
+      0x02
+      dup3
+      frameparam
+      swap3
+      swap2
+      pop
+      pop
+      jump	// out
+    tag_13:
+      0x00
+      0x07
+      dup3
+      frameparam
+      swap3
+      swap2
+      pop
+      pop
+      jump	// out
+    tag_7:
+      0x00
+      0x20
+      dup3
+      dup5
+      sub
+      slt
+      iszero
+      tag_20
+      jumpi
+      0x00
+      0x00
+      revert
+    tag_20:
+      pop
+      calldataload
+      swap2
+      swap1
+      pop
+      jump	// out
+}
+
+
+======= input.sol:Values =======
+EVM assembly:
+  mstore(0x40, 0x80)
+  callvalue
+  dup1
+  iszero
+  tag_1
+  jumpi
+  revert(0x00, 0x00)
+tag_1:
+  pop
+  dataSize(sub_0)
+  dup1
+  dataOffset(sub_0)
+  0x00
+  codecopy
+  0x00
+  return
+stop
+
+sub_0: assembly {
+      mstore(0x40, 0x80)
+      callvalue
+      dup1
+      iszero
+      tag_1
+      jumpi
+      revert(0x00, 0x00)
+    tag_1:
+      pop
+      jumpi(tag_2, lt(calldatasize, 0x04))
+      shr(0xe0, calldataload(0x00))
+      dup1
+      0x4918ea26
+      eq
+      tag_3
+      jumpi
+      dup1
+      0x67e404ce
+      eq
+      tag_4
+      jumpi
+    tag_2:
+      revert(0x00, 0x00)
+    tag_3:
+      tag_5
+      tag_6
+      jump	// in
+    tag_5:
+      mload(0x40)
+      swap1
+      dup2
+      mstore
+      0x20
+      add
+    tag_7:
+      mload(0x40)
+      dup1
+      swap2
+      sub
+      swap1
+      return
+    tag_4:
+      tag_9
+      tag_10
+      jump	// in
+    tag_9:
+      mload(0x40)
+      sub(shl(0xa0, 0x01), 0x01)
+      swap1
+      swap2
+      and
+      dup2
+      mstore
+      0x20
+      add
+      tag_7
+      jump
+    tag_6:
+      0x00
+      txparam(0x08)
+      swap1
+      pop
+      swap1
+      jump	// out
+    tag_10:
+      0x00
+      txparam(0x02)
+      swap1
+      pop
+      swap1
+      jump	// out
+}

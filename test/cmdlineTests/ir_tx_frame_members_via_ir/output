@@ -1,0 +1,248 @@
+Optimized IR:
+/// @use-src 0:"input.sol"
+object "Approve_125" {
+    code {
+        {
+            let _1 := memoryguard(128)
+            mstore(64, _1)
+            if callvalue() { revert(0, 0) }
+            let _2 := datasize("Approve_125_deployed")
+            codecopy(_1, dataoffset("Approve_125_deployed"), _2)
+            return(_1, _2)
+        }
+    }
+    /// @use-src 0:"input.sol"
+    object "Approve_125_deployed" {
+        code {
+            {
+                let _1 := memoryguard(128)
+                if gt(calldatasize(), 3)
+                {
+                    switch shr(224, calldataload(0))
+                    case 0x6af833fa {
+                        if callvalue() { revert(0, 0) }
+                        if slt(add(calldatasize(), not(3)), 32) { revert(0, 0) }
+                        approve(0, 0, calldataload(4))
+                    }
+                    case 0xfa25c407 {
+                        if callvalue() { revert(0, 0) }
+                        if slt(add(calldatasize(), not(3)), 64) { revert(0, 0) }
+                        let offset := calldataload(36)
+                        if gt(offset, 0xffffffffffffffff) { revert(0, 0) }
+                        if iszero(slt(add(offset, 35), calldatasize())) { revert(0, 0) }
+                        let length := calldataload(add(4, offset))
+                        if gt(length, 0xffffffffffffffff)
+                        {
+                            mstore(0, shl(224, 0x4e487b71))
+                            mstore(4, 0x41)
+                            revert(0, 36)
+                        }
+                        let newFreePtr := add(_1, and(add(and(add(length, 0x1f), not(31)), 63), not(31)))
+                        if or(gt(newFreePtr, 0xffffffffffffffff), lt(newFreePtr, _1))
+                        {
+                            mstore(0, shl(224, 0x4e487b71))
+                            mstore(4, 0x41)
+                            revert(0, 36)
+                        }
+                        mstore(64, newFreePtr)
+                        mstore(_1, length)
+                        let dst := add(_1, 32)
+                        if gt(add(add(offset, length), 36), calldatasize()) { revert(0, 0) }
+                        calldatacopy(dst, add(offset, 36), length)
+                        mstore(add(add(_1, length), 32), 0)
+                        approve(dst, mload(_1), calldataload(4))
+                    }
+                }
+                revert(0, 0)
+            }
+        }
+        data ".metadata" hex""
+    }
+}
+
+Optimized IR:
+/// @use-src 0:"input.sol"
+object "Claim_97" {
+    code {
+        {
+            let _1 := memoryguard(128)
+            mstore(64, _1)
+            if callvalue() { revert(0, 0) }
+            let _2 := datasize("Claim_97_deployed")
+            codecopy(_1, dataoffset("Claim_97_deployed"), _2)
+            return(_1, _2)
+        }
+    }
+    /// @use-src 0:"input.sol"
+    object "Claim_97_deployed" {
+        code {
+            {
+                let _1 := memoryguard(128)
+                mstore(64, _1)
+                if gt(calldatasize(), 3)
+                {
+                    if eq(0xfe8f49cb, shr(224, calldataload(0)))
+                    {
+                        if callvalue() { revert(0, 0) }
+                        if slt(add(calldatasize(), not(3)), 96) { revert(0, 0) }
+                        let value := calldataload(4)
+                        if iszero(eq(value, and(value, sub(shl(160, 1), 1)))) { revert(0, 0) }
+                        mstore(_1, iszero(iszero(hasclaim(value, calldataload(36), calldataload(68)))))
+                        return(_1, 32)
+                    }
+                }
+                revert(0, 0)
+            }
+        }
+        data ".metadata" hex""
+    }
+}
+
+Optimized IR:
+/// @use-src 0:"input.sol"
+object "FrameData_77" {
+    code {
+        {
+            let _1 := memoryguard(128)
+            mstore(64, _1)
+            if callvalue() { revert(0, 0) }
+            let _2 := datasize("FrameData_77_deployed")
+            codecopy(_1, dataoffset("FrameData_77_deployed"), _2)
+            return(_1, _2)
+        }
+    }
+    /// @use-src 0:"input.sol"
+    object "FrameData_77_deployed" {
+        code {
+            {
+                let _1 := memoryguard(128)
+                mstore(64, _1)
+                if gt(calldatasize(), 3)
+                {
+                    switch shr(224, calldataload(0))
+                    case 0x58382117 {
+                        if callvalue() { revert(0, 0) }
+                        if slt(add(calldatasize(), not(3)), 64) { revert(0, 0) }
+                        mstore(_1, framedataload(calldataload(36), calldataload(4)))
+                        return(_1, 32)
+                    }
+                    case 0xf0ba8440 {
+                        if callvalue() { revert(0, 0) }
+                        if slt(add(calldatasize(), not(3)), 32) { revert(0, 0) }
+                        let value := calldataload(4)
+                        let _2 := frameparam(value, 4)
+                        let memPtr := mload(64)
+                        let newFreePtr := add(memPtr, and(add(_2, 63), not(31)))
+                        if or(gt(newFreePtr, 0xffffffffffffffff), lt(newFreePtr, memPtr))
+                        {
+                            mstore(0, shl(224, 0x4e487b71))
+                            mstore(4, 0x41)
+                            revert(0, 0x24)
+                        }
+                        mstore(64, newFreePtr)
+                        mstore(memPtr, _2)
+                        let _3 := add(memPtr, 32)
+                        framedatacopy(_3, 0, _2, value)
+                        let memPos := mload(64)
+                        mstore(memPos, 32)
+                        let length := mload(memPtr)
+                        mstore(add(memPos, 32), length)
+                        mcopy(add(memPos, 64), _3, length)
+                        mstore(add(add(memPos, length), 64), 0)
+                        return(memPos, add(sub(add(memPos, and(add(length, 31), not(31))), memPos), 64))
+                    }
+                }
+                revert(0, 0)
+            }
+        }
+        data ".metadata" hex""
+    }
+}
+
+Optimized IR:
+/// @use-src 0:"input.sol"
+object "FrameParam_47" {
+    code {
+        {
+            let _1 := memoryguard(128)
+            mstore(64, _1)
+            if callvalue() { revert(0, 0) }
+            let _2 := datasize("FrameParam_47_deployed")
+            codecopy(_1, dataoffset("FrameParam_47_deployed"), _2)
+            return(_1, _2)
+        }
+    }
+    /// @use-src 0:"input.sol"
+    object "FrameParam_47_deployed" {
+        code {
+            {
+                let _1 := memoryguard(128)
+                mstore(64, _1)
+                if gt(calldatasize(), 3)
+                {
+                    switch shr(224, calldataload(0))
+                    case 0x2c91d820 {
+                        if callvalue() { revert(0, 0) }
+                        if slt(add(calldatasize(), not(3)), 32) { revert(0, 0) }
+                        mstore(_1, frameparam(calldataload(4), 2))
+                        return(_1, 32)
+                    }
+                    case 0x5af1a616 {
+                        if callvalue() { revert(0, 0) }
+                        if slt(add(calldatasize(), not(3)), 32) { revert(0, 0) }
+                        let var := frameparam(calldataload(4), 7)
+                        let memPos := mload(64)
+                        mstore(memPos, iszero(iszero(var)))
+                        return(memPos, 32)
+                    }
+                }
+                revert(0, 0)
+            }
+        }
+        data ".metadata" hex""
+    }
+}
+
+Optimized IR:
+/// @use-src 0:"input.sol"
+object "Values_20" {
+    code {
+        {
+            let _1 := memoryguard(128)
+            mstore(64, _1)
+            if callvalue() { revert(0, 0) }
+            let _2 := datasize("Values_20_deployed")
+            codecopy(_1, dataoffset("Values_20_deployed"), _2)
+            return(_1, _2)
+        }
+    }
+    /// @use-src 0:"input.sol"
+    object "Values_20_deployed" {
+        code {
+            {
+                let _1 := memoryguard(128)
+                mstore(64, _1)
+                if gt(calldatasize(), 3)
+                {
+                    switch shr(224, calldataload(0))
+                    case 0x4918ea26 {
+                        if callvalue() { revert(0, 0) }
+                        if slt(add(calldatasize(), not(3)), 0) { revert(0, 0) }
+                        mstore(_1, txparam(8))
+                        return(_1, 32)
+                    }
+                    case 0x67e404ce {
+                        if callvalue() { revert(0, 0) }
+                        if slt(add(calldatasize(), not(3)), 0) { revert(0, 0) }
+                        let ret := txparam(2)
+                        let memPos := mload(64)
+                        mstore(memPos, and(ret, sub(shl(160, 1), 1)))
+                        return(memPos, 32)
+                    }
+                }
+                revert(0, 0)
+            }
+        }
+        data ".metadata" hex""
+    }
+}

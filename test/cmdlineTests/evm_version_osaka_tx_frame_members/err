@@ -1,0 +1,17 @@
+Error: "framemode" is not supported by the VM version.
+ --> input.sol:6:20:
+  |
+6 |         tx.approve(tx.framemode(i));
+  |                    ^^^^^^^^^^^^
+
+Error: "approve" is not supported by the VM version.
+ --> input.sol:6:9:
+  |
+6 |         tx.approve(tx.framemode(i));
+  |         ^^^^^^^^^^
+
+Error: "frameindex" is not supported by the VM version.
+ --> input.sol:7:16:
+  |
+7 |         return tx.frameindex;
+  |                ^^^^^^^^^^^^^
