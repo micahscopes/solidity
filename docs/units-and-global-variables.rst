@@ -157,7 +157,7 @@ The values of the transaction (``TXPARAM``) are members without arguments:
 
 - ``tx.txtype`` (``uint256``): the transaction type
 - ``tx.nonce`` (``uint256``): the nonce of the transaction
-- ``tx.sender`` (``address``): the sender of the transaction. This is neither ``tx.origin``, whose instruction halts in a frame, nor ``msg.sender``.
+- ``tx.sender`` (``address``): the sender of the transaction. In a frame transaction ``tx.origin`` is the caller of the frame instead (the entry point in a default or verify frame, the sender in a sender frame).
 - ``tx.maxpriorityfee`` (``uint256``): the maximum priority fee per gas
 - ``tx.maxfee`` (``uint256``): the maximum fee
 - ``tx.blobcount`` (``uint256``): the number of blob versioned hashes
