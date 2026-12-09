@@ -1565,19 +1565,22 @@ void IRGeneratorForStatements::endVisit(FunctionCall const& _functionCall)
 	case FunctionType::Kind::Selfdestruct:
 	case FunctionType::Kind::BlockHash:
 	case FunctionType::Kind::BlobHash:
+	case FunctionType::Kind::SetSelfDelegate:
 	{
-		static std::map<FunctionType::Kind, std::string> functions = {
+		static std::map<FunctionType::Kind, std::string_view> const functions{
 			{FunctionType::Kind::GasLeft, "gas"},
 			{FunctionType::Kind::Selfdestruct, "selfdestruct"},
 			{FunctionType::Kind::BlockHash, "blockhash"},
 			{FunctionType::Kind::BlobHash, "blobhash"},
+			{FunctionType::Kind::SetSelfDelegate, "setselfdelegate"},
 		};
-		solAssert(functions.find(functionType->kind()) != functions.end());
+		auto const function = functions.find(functionType->kind());
+		solAssert(function != functions.end());
 
 		std::string args;
 		for (size_t i = 0; i < arguments.size(); ++i)
 			args += (args.empty() ? "" : ", ") + expressionAsType(*arguments[i], *(parameterTypes[i]));
-		define(_functionCall) << functions[functionType->kind()] << "(" << args << ")\n";
+		define(_functionCall) << function->second << "(" << args << ")\n";
 		break;
 	}
 	case FunctionType::Kind::Creation:
