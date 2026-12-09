@@ -11,7 +11,6 @@ contract Token {
     }
     function hasclaim(address) public pure returns (bool) { return false; }
     function framemode(uint256 index) public pure returns (uint256) { return index; }
-    function setcodefrom(address) public pure returns (bool) { return false; }
 }
 // ====
 // EVMVersion: >=bogota
