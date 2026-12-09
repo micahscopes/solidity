@@ -1,0 +1,11 @@
+{
+    "errors": [
+        {
+            "component": "general",
+            "formattedMessage": "Assembly import error: Instruction 'SETCODEFROM' is not available in EVM version 'bogota'.",
+            "message": "Assembly import error: Instruction 'SETCODEFROM' is not available in EVM version 'bogota'.",
+            "severity": "error",
+            "type": "Exception"
+        }
+    ]
+}

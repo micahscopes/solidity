@@ -1,0 +1,234 @@
+
+======= input.sol:Inline =======
+EVM assembly:
+  mstore(0x40, 0x80)
+  callvalue
+  dup1
+  iszero
+  tag_1
+  jumpi
+  revert(0x00, 0x00)
+tag_1:
+  pop
+  dataSize(sub_0)
+  dup1
+  dataOffset(sub_0)
+  0x00
+  codecopy
+  0x00
+  return
+stop
+
+sub_0: assembly {
+      mstore(0x40, 0x80)
+      callvalue
+      dup1
+      iszero
+      tag_1
+      jumpi
+      revert(0x00, 0x00)
+    tag_1:
+      pop
+      jumpi(tag_2, lt(calldatasize, 0x04))
+      shr(0xe0, calldataload(0x00))
+      dup1
+      0x5c19a95c
+      eq
+      tag_3
+      jumpi
+    tag_2:
+      revert(0x00, 0x00)
+    tag_3:
+      tag_4
+      tag_5
+      calldatasize
+      0x04
+      tag_6
+      jump	// in
+    tag_5:
+      tag_7
+      jump	// in
+    tag_4:
+      mload(0x40)
+      swap1
+      iszero
+      iszero
+      dup2
+      mstore
+      0x20
+      add
+      mload(0x40)
+      dup1
+      swap2
+      sub
+      swap1
+      return
+    tag_7:
+      0x00
+      dup2
+      setselfdelegate
+      swap3
+      swap2
+      pop
+      pop
+      jump	// out
+    tag_6:
+      0x00
+      0x20
+      dup3
+      dup5
+      sub
+      slt
+      iszero
+      tag_13
+      jumpi
+      0x00
+      0x00
+      revert
+    tag_13:
+      dup2
+      calldataload
+      sub(shl(0xa0, 0x01), 0x01)
+      dup2
+      and
+      dup2
+      eq
+      tag_14
+      jumpi
+      0x00
+      0x00
+      revert
+    tag_14:
+      swap4
+      swap3
+      pop
+      pop
+      pop
+      jump	// out
+}
+
+
+======= input.sol:Migrating =======
+EVM assembly:
+  mstore(0x40, 0x80)
+  callvalue
+  dup1
+  iszero
+  tag_1
+  jumpi
+  revert(0x00, 0x00)
+tag_1:
+  pop
+  dataSize(sub_0)
+  dup1
+  dataOffset(sub_0)
+  0x00
+  codecopy
+  0x00
+  return
+stop
+
+sub_0: assembly {
+      mstore(0x40, 0x80)
+      callvalue
+      dup1
+      iszero
+      tag_1
+      jumpi
+      revert(0x00, 0x00)
+    tag_1:
+      pop
+      jumpi(tag_2, lt(calldatasize, 0x04))
+      shr(0xe0, calldataload(0x00))
+      dup1
+      0xba432be9
+      eq
+      tag_3
+      jumpi
+    tag_2:
+      revert(0x00, 0x00)
+    tag_3:
+      tag_4
+      tag_5
+      calldatasize
+      0x04
+      tag_6
+      jump	// in
+    tag_5:
+      tag_7
+      jump	// in
+    tag_4:
+      mload(0x40)
+      swap1
+      iszero
+      iszero
+      dup2
+      mstore
+      0x20
+      add
+      mload(0x40)
+      dup1
+      swap2
+      sub
+      swap1
+      return
+    tag_7:
+      0x00
+      dup3
+      dup2
+      sstore
+      sub(shl(0xa0, 0x01), 0x01)
+      dup3
+      and
+      setselfdelegate
+      swap4
+      swap3
+      pop
+      pop
+      pop
+      jump	// out
+    tag_6:
+      0x00
+      0x00
+      0x40
+      dup4
+      dup6
+      sub
+      slt
+      iszero
+      tag_13
+      jumpi
+      0x00
+      0x00
+      revert
+    tag_13:
+      dup3
+      calldataload
+      swap2
+      pop
+      0x20
+      dup4
+      add
+      calldataload
+      sub(shl(0xa0, 0x01), 0x01)
+      dup2
+      and
+      dup2
+      eq
+      tag_14
+      jumpi
+      0x00
+      0x00
+      revert
+    tag_14:
+      dup1
+      swap2
+      pop
+      pop
+      swap3
+      pop
+      swap3
+      swap1
+      pop
+      jump	// out
+}

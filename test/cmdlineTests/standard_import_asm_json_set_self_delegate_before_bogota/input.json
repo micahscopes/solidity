@@ -1,0 +1,23 @@
+{
+    "language": "EVMAssembly",
+    "sources": {
+        "A": {
+            "assemblyJson": {
+                ".code": [
+                    {"name": "PUSH", "value": "1"},
+                    {"name": "SETSELFDELEGATE"}
+                ],
+                "sourceList": []
+            }
+        }
+    },
+    "settings": {
+        "experimental": true,
+        "evmVersion": "osaka",
+        "outputSelection": {
+            "*": {
+                "": ["evm.bytecode.opcodes", "evm.assembly"]
+            }
+        }
+    }
+}

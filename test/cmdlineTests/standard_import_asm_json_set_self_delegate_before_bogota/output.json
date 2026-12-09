@@ -1,0 +1,11 @@
+{
+    "errors": [
+        {
+            "component": "general",
+            "formattedMessage": "Assembly import error: Instruction 'SETSELFDELEGATE' is not available in EVM version 'osaka'.",
+            "message": "Assembly import error: Instruction 'SETSELFDELEGATE' is not available in EVM version 'osaka'.",
+            "severity": "error",
+            "type": "Exception"
+        }
+    ]
+}

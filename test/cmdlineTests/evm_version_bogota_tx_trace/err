@@ -1,0 +1,17 @@
+Error: "eventcount" is not supported by the VM version.
+ --> input.sol:6:17:
+  |
+6 |         return (tx.eventcount, tx.balanceaddress(i), tx.eventdata(i));
+  |                 ^^^^^^^^^^^^^
+
+Error: "balanceaddress" is not supported by the VM version.
+ --> input.sol:6:32:
+  |
+6 |         return (tx.eventcount, tx.balanceaddress(i), tx.eventdata(i));
+  |                                ^^^^^^^^^^^^^^^^^
+
+Error: "eventdata" is not supported by the VM version.
+ --> input.sol:6:54:
+  |
+6 |         return (tx.eventcount, tx.balanceaddress(i), tx.eventdata(i));
+  |                                                      ^^^^^^^^^^^^

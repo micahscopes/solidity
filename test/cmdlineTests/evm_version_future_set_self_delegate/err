@@ -1,0 +1,5 @@
+Error: Undeclared identifier.
+ --> input.sol:6:16:
+  |
+6 |         return setselfdelegate(address(this));
+  |                ^^^^^^^^^^^^^^^

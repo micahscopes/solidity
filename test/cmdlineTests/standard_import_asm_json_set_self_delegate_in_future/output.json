@@ -1,0 +1,11 @@
+{
+    "errors": [
+        {
+            "component": "general",
+            "formattedMessage": "Assembly import error: Instruction 'SETSELFDELEGATE' is not available in EVM version '@future'.",
+            "message": "Assembly import error: Instruction 'SETSELFDELEGATE' is not available in EVM version '@future'.",
+            "severity": "error",
+            "type": "Exception"
+        }
+    ]
+}

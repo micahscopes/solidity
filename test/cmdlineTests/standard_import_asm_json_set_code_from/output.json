@@ -1,0 +1,15 @@
+{
+    "contracts": {
+        "A": {
+            "": {
+                "evm": {
+                    "assembly": "  setcodefrom(0x01)
+",
+                    "bytecode": {
+                        "opcodes":"<OPCODES REMOVED>"
+                    }
+                }
+            }
+        }
+    }
+}

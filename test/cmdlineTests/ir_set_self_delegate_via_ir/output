@@ -1,0 +1,76 @@
+Optimized IR:
+/// @use-src 0:"input.sol"
+object "Inline_32" {
+    code {
+        {
+            let _1 := memoryguard(128)
+            mstore(64, _1)
+            if callvalue() { revert(0, 0) }
+            let _2 := datasize("Inline_32_deployed")
+            codecopy(_1, dataoffset("Inline_32_deployed"), _2)
+            return(_1, _2)
+        }
+    }
+    /// @use-src 0:"input.sol"
+    object "Inline_32_deployed" {
+        code {
+            {
+                let _1 := memoryguard(128)
+                mstore(64, _1)
+                if gt(calldatasize(), 3)
+                {
+                    if eq(0x5c19a95c, shr(224, calldataload(0)))
+                    {
+                        if callvalue() { revert(0, 0) }
+                        if slt(add(calldatasize(), not(3)), 32) { revert(0, 0) }
+                        let value := calldataload(4)
+                        if iszero(eq(value, and(value, sub(shl(160, 1), 1)))) { revert(0, 0) }
+                        mstore(_1, iszero(iszero(setselfdelegate(value))))
+                        return(_1, 32)
+                    }
+                }
+                revert(0, 0)
+            }
+        }
+        data ".metadata" hex""
+    }
+}
+
+Optimized IR:
+/// @use-src 0:"input.sol"
+object "Migrating_22" {
+    code {
+        {
+            let _1 := memoryguard(128)
+            mstore(64, _1)
+            if callvalue() { revert(0, 0) }
+            let _2 := datasize("Migrating_22_deployed")
+            codecopy(_1, dataoffset("Migrating_22_deployed"), _2)
+            return(_1, _2)
+        }
+    }
+    /// @use-src 0:"input.sol"
+    object "Migrating_22_deployed" {
+        code {
+            {
+                let _1 := memoryguard(128)
+                mstore(64, _1)
+                if gt(calldatasize(), 3)
+                {
+                    if eq(0xba432be9, shr(224, calldataload(0)))
+                    {
+                        if callvalue() { revert(0, 0) }
+                        if slt(add(calldatasize(), not(3)), 64) { revert(0, 0) }
+                        let value := calldataload(36)
+                        if iszero(eq(value, and(value, sub(shl(160, 1), 1)))) { revert(0, 0) }
+                        sstore(0, calldataload(4))
+                        mstore(_1, iszero(iszero(setselfdelegate(value))))
+                        return(_1, 32)
+                    }
+                }
+                revert(0, 0)
+            }
+        }
+        data ".metadata" hex""
+    }
+}

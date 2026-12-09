@@ -1,0 +1,23 @@
+{
+    "language": "EVMAssembly",
+    "sources": {
+        "A": {
+            "assemblyJson": {
+                ".code": [
+                    {"name": "PUSH", "value": "1"},
+                    {"name": "SETCODEFROM"}
+                ],
+                "sourceList": []
+            }
+        }
+    },
+    "settings": {
+        "experimental": true,
+        "evmVersion": "bogota",
+        "outputSelection": {
+            "*": {
+                "": ["evm.bytecode.opcodes", "evm.assembly"]
+            }
+        }
+    }
+}
