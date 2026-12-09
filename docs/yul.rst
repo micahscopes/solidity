@@ -753,7 +753,8 @@ Please refer to a different document if you are interested in the precise semant
 
 Opcodes marked with ``-`` do not return a result and all others return exactly one value.
 Opcodes marked with ``F``, ``H``, ``B``, ``C``, ``I``, ``L``, ``P``, ``N``, ``O``, ``A`` and ``G`` are present since
-Frontier, Homestead, Byzantium, Constantinople, Istanbul, London, Paris, Cancun, Osaka, Amsterdam or Bogota respectively.
+Frontier, Homestead, Byzantium, Constantinople, Istanbul, London, Paris, Cancun, Osaka, Amsterdam or Bogota respectively
+(``G`` also marks the builtins that only exist in ``@future``, see the note below).
 
 In the following, ``mem[a...b)`` signifies the bytes of memory starting at position ``a`` up to
 but not including position ``b``, ``storage[p]`` signifies the storage contents at slot ``p``, and
@@ -975,9 +976,13 @@ the ``dup`` and ``swap`` instructions as well as ``jump`` instructions, labels a
 | eventdatacopy(e, t, f,  | `-` | G | copy s bytes of the data of event e starting at byte f to       |
 | s)                      |     |   | mem[t...(t+s)) (EIP-7906)                                       |
 +-------------------------+-----+---+-----------------------------------------------------------------+
+| setselfdelegate(a)      |     | G | make the delegation of the current account ECDSA-disabled and   |
+|                         |     |   | set its delegate to a when the frame ends, 1 if a is not zero   |
+|                         |     |   | and 0 otherwise (EIP-7851, opcode 0xa7, Bogota only)            |
++-------------------------+-----+---+-----------------------------------------------------------------+
 | setcodefrom(a)          |     | G | set the code of the current account to the code of account a    |
 |                         |     |   | when the frame ends, 1 if a is a valid source and 0 otherwise   |
-|                         |     |   | (EIP-8298)                                                      |
+|                         |     |   | (EIP-8298, opcode 0xa7, @future only)                           |
 +-------------------------+-----+---+-----------------------------------------------------------------+
 
 .. _yul-call-return-area:
@@ -1004,13 +1009,19 @@ the ``dup`` and ``swap`` instructions as well as ``jump`` instructions, labels a
   The instructions marked with ``G`` are part of proposals that are not final yet:
   ``approve``, ``txparam``, ``framedataload``, ``framedatacopy``, ``frameparam`` and ``hasclaim``
   belong to the frame transactions of `EIP-8141 <https://eips.ethereum.org/EIPS/eip-8141>`_,
+  ``setselfdelegate`` to `EIP-7851 <https://eips.ethereum.org/EIPS/eip-7851>`_,
   ``txtrace`` and ``eventdatacopy`` to `EIP-7906 <https://eips.ethereum.org/EIPS/eip-7906>`_ and
   ``setcodefrom`` to `EIP-8298 <https://eips.ethereum.org/EIPS/eip-8298>`_.
+  The proposals of EIP-7906 and EIP-8298 are not part of the test network hegota-devnet-0 and are only available in the
+  EVM version ``@future``. Opcode ``0xa7`` is ``setselfdelegate`` in ``bogota`` and ``setcodefrom`` in ``@future``;
+  in the other version the name of the instruction is not a builtin.
+  ``setselfdelegate`` only succeeds in an account whose own code is an EIP-7702 or EIP-7851 delegation indicator
+  (see :ref:`setselfdelegate`) and halts the EVM exceptionally otherwise.
   The instructions of EIP-8141 and EIP-7906 end the execution with an exceptional halt
   when they are executed outside of a frame transaction (and, for ``txtrace`` and ``eventdatacopy``,
   outside of an assertion frame).
   ``approve`` ends the current call frame successfully like ``return``, so code that follows it is unreachable.
-  ``approve`` and ``setcodefrom`` are not allowed in ``view`` and ``pure`` functions and the remaining
+  ``approve``, ``setselfdelegate`` and ``setcodefrom`` are not allowed in ``view`` and ``pure`` functions and the remaining
   instructions of this group are not allowed in ``pure`` functions.
   The numbers of the parameters of ``txparam``, ``frameparam`` and ``txtrace`` are specified by the proposals.
 

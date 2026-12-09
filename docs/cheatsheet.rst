@@ -91,7 +91,7 @@ Block and Transaction Properties
 - ``tx.framedataword(uint index, uint offset) returns (bytes32)`` and ``tx.framedata(uint index) returns (bytes memory)``: data of a frame (``EVM >= Bogota``)
 - ``tx.hasclaim(address verifier, bytes32 key, bytes32 message) returns (bool)``: whether the transaction proves a claim (``EVM >= Bogota``)
 - ``tx.approve(uint scope)`` and ``tx.approve(uint scope, bytes memory data)``: approve a scope and end the call frame (``EVM >= Bogota``)
-- ``tx.balancechanges``, ``tx.slotchanges``, ``tx.codechanges``, ``tx.noncechanges``, ``tx.eventcount``, ``tx.gasprecharge``, ``tx.gaspayer``, ``tx.balanceaddress(uint index)``, ``tx.eventtopic0(uint index)``, ``tx.eventdata(uint index) returns (bytes memory)`` and the other members of the transaction trace that are listed in :ref:`frame-transactions`: valid only in assertion frames (``EVM >= Bogota``)
+- ``tx.balancechanges``, ``tx.slotchanges``, ``tx.codechanges``, ``tx.noncechanges``, ``tx.eventcount``, ``tx.gasprecharge``, ``tx.gaspayer``, ``tx.balanceaddress(uint index)``, ``tx.eventtopic0(uint index)``, ``tx.eventdata(uint index) returns (bytes memory)`` and the other members of the transaction trace that are listed in :ref:`frame-transactions`: valid only in assertion frames (``EVM == @future`` only)
 
 .. index:: assert, require, revert
 
@@ -131,7 +131,8 @@ Contract-related
 - ``this`` (current contract's type): the current contract, explicitly convertible to ``address`` or ``address payable``
 - ``super``: a contract one level higher in the inheritance hierarchy
 - ``selfdestruct(address payable recipient)``: send all funds to the given address and (only on EVMs before Cancun or when invoked within the transaction creating the contract) destroy the contract.
-- ``setcodefrom(address source) returns (bool)``: record the code hash of the account ``source`` as the new code of the current contract at the end of the frame (``EVM >= Bogota``)
+- ``setselfdelegate(address delegate) returns (bool)``: make the delegation of the current account ECDSA-disabled and set its delegate at the end of the frame (``EVM == Bogota``, see :ref:`setselfdelegate`)
+- ``setcodefrom(address source) returns (bool)``: record the code hash of the account ``source`` as the new code of the current contract at the end of the frame (``EVM == @future`` only)
 
 .. index:: type;name, type;creationCode, type;runtimeCode, type;interfaceId, type;min, type;max
 

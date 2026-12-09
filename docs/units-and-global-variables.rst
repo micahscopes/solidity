@@ -170,7 +170,7 @@ The members that read a field of a frame (``FRAMEPARAM``) take the index of the 
 
 - ``tx.frametarget(uint256 index) returns (address)``: the target of the frame, which is the sender if the frame has no target
 - ``tx.framegaslimit(uint256 index) returns (uint256)``: the execution gas limit of the frame
-- ``tx.framemode(uint256 index) returns (uint256)``: the mode: ``0`` default, ``1`` verify, ``2`` sender, ``3`` proof, and ``4`` assert (EIP-7906)
+- ``tx.framemode(uint256 index) returns (uint256)``: the mode: ``0`` default, ``1`` verify, ``2`` sender, ``3`` proof, and ``4`` assert (EIP-7906, only in ``@future``)
 - ``tx.frameflags(uint256 index) returns (uint256)``: the flags of the frame
 - ``tx.framedatalength(uint256 index) returns (uint256)``: the length of the data of the frame, also for a proof frame
 - ``tx.framestatus(uint256 index) returns (uint256)``: ``0`` failure, ``1`` success, ``2`` skipped. Halts for the executing frame and for later frames.
@@ -214,7 +214,9 @@ The claim check and the approval:
         }
     }
 
-The transaction trace (`EIP-7906 <https://eips.ethereum.org/EIPS/eip-7906>`_, ``TXTRACE`` and ``EVENTDATACOPY``) reads the
+The transaction trace (`EIP-7906 <https://eips.ethereum.org/EIPS/eip-7906>`_, ``TXTRACE`` and ``EVENTDATACOPY``) is not part of the
+scope of the test network hegota-devnet-0. Its members need the EVM version ``@future`` and are rejected with the same type
+error as for ``bogota`` and earlier versions. They read the
 net difference between the state at the start of the transaction and the current state, and the events of the transaction.
 These members halt the EVM exceptionally outside of an assertion frame. Values and counts:
 
@@ -473,10 +475,41 @@ Furthermore, all functions of the current contract are callable directly includi
 
 ``setcodefrom(address source) returns (bool)``
     Records the code hash of the account ``source`` as the new code of the current contract, which takes effect when the
-    frame that calls it ends successfully (`EIP-8298 <https://eips.ethereum.org/EIPS/eip-8298>`_, ``EVM >= Bogota``, experimental).
+    frame that calls it ends successfully (`EIP-8298 <https://eips.ethereum.org/EIPS/eip-8298>`_, ``EVM == @future``, experimental).
+    The test network hegota-devnet-0 dropped the proposal. Its opcode ``0xa7`` is ``setselfdelegate`` in the EVM version ``bogota``.
     The result is ``false`` and nothing is recorded if ``source`` is not a valid source, for example if it has no code, if its code
     starts with ``0xEF``, or if it was created in the current transaction. The call halts the EVM exceptionally in a static call
     and in a call made with ``delegatecall``. The function is not declared for earlier EVM versions.
+
+.. index:: setselfdelegate, delegation indicator, EIP-7702, EIP-7851
+.. _setselfdelegate:
+
+``setselfdelegate(address delegate) returns (bool)``
+    Sets the delegate of the current account to ``delegate`` and makes the delegation ECDSA-disabled
+    (`EIP-7851 <https://eips.ethereum.org/EIPS/eip-7851>`_, ``EVM == Bogota``, experimental, opcode ``0xa7``, 9,500 gas for every attempt).
+    The function is not declared for other EVM versions, so the name stays free for user code.
+
+    The instruction acts on the account that executes it and reads the raw code that is stored for that account,
+    not the code it runs. It halts the EVM exceptionally, using up the gas of the call, in a static call and unless that raw code is
+    a delegation indicator of 23 bytes that starts with ``0xef0100`` (EIP-7702) or ``0xef0101`` (EIP-7851).
+    Contracts, empty accounts and accounts under construction therefore always halt.
+    A contract can call the function meaningfully only when it runs as the delegate of an account: an externally owned
+    account that delegated to it with EIP-7702, or an account that was delegated this way earlier.
+    ``address(this)`` is then the account and not the contract, and the contract's code is reached by the account
+    through its delegation indicator.
+
+    If ``delegate`` is the zero address, nothing changes and the result is ``false``. Otherwise the call records
+    ``0xef0101 || delegate`` as the new code of the account and returns ``true``.
+    The code is written when the top-level frame ends without reverting: at the end of the transaction, or of each frame of a frame
+    transaction. Until then every observer, including ``extcodesize``, ``extcodehash``, ``extcodecopy``, calls to the
+    account in the same transaction and the code that is running, sees the previous delegation indicator. A later call in the
+    same transaction therefore still runs the previous delegate. A revert or an exceptional halt discards the pending change.
+    A later call replaces a pending change that was recorded earlier in the same frame.
+
+    Once the indicator starts with ``0xef0101``, the original ECDSA key of the account can no longer sign transactions or EIP-7702
+    authorizations for it. This cannot be undone, but the delegate can be changed again by calling the function from the code
+    of the delegate. The ``ecrecover`` precompile is not part of EIP-7851: whether it still returns the address of an ECDSA-disabled
+    account is decided by `EIP-8151 <https://eips.ethereum.org/EIPS/eip-8151>`_.
 
 .. note::
     Prior to version 0.5.0, there was a function called ``suicide`` with the same

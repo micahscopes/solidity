@@ -189,7 +189,9 @@ Note that the compiler introduces a new option only for forks that actually chan
 - ``amsterdam`` (**experimental**)
    - The beacon chain slot number (`EIP-7843 <https://eips.ethereum.org/EIPS/eip-7843>`_) can be accessed via the global ``block.slotnum`` or ``slotnum()`` in inline assembly.
 - ``bogota`` (**experimental**)
-   - The instructions of the frame transactions of `EIP-8141 <https://eips.ethereum.org/EIPS/eip-8141>`_ (``approve``, ``txparam``, ``framedataload``, ``framedatacopy``, ``frameparam`` and ``hasclaim``), of `EIP-7906 <https://eips.ethereum.org/EIPS/eip-7906>`_ (``txtrace`` and ``eventdatacopy``) and of `EIP-8298 <https://eips.ethereum.org/EIPS/eip-8298>`_ (``setcodefrom``) are available in inline assembly.
+   - The scope of the test network hegota-devnet-0: the instructions of the frame transactions of `EIP-8141 <https://eips.ethereum.org/EIPS/eip-8141>`_ (``approve``, ``txparam``, ``framedataload``, ``framedatacopy``, ``frameparam`` and ``hasclaim``) and ``setselfdelegate`` of `EIP-7851 <https://eips.ethereum.org/EIPS/eip-7851>`_ (opcode ``0xa7``) are available in inline assembly, and the members of ``tx`` and the global function ``setselfdelegate`` for them in Solidity.
+- ``@future`` (**experimental**)
+   - Everything in ``bogota`` except ``setselfdelegate``, and the proposals that hegota-devnet-0 leaves out: the instructions ``txtrace`` and ``eventdatacopy`` of `EIP-7906 <https://eips.ethereum.org/EIPS/eip-7906>`_ with the matching members of ``tx``, and ``setcodefrom`` of `EIP-8298 <https://eips.ethereum.org/EIPS/eip-8298>`_ with the global function ``setcodefrom``. Opcode ``0xa7`` is ``setselfdelegate`` in ``bogota`` and ``setcodefrom`` in ``@future``: the two never exist in the same EVM version.
 
 .. index:: ! standard JSON, ! --standard-json
 .. _compiler-api:
