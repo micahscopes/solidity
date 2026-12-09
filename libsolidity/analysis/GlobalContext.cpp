@@ -65,7 +65,8 @@ int magicVariableToID(std::string const& _name)
 		{"type", -27},
 		{"this", -28},
 		{"blobhash", -29},
-		{"erc7201", -30}
+		{"erc7201", -30},
+		{"setcodefrom", -31}
 	};
 
 	if (auto id = magicVariables.find(_name); id != magicVariables.end())
@@ -117,6 +118,12 @@ inline std::vector<std::shared_ptr<MagicVariableDeclaration const>> constructMag
 	if (_evmVersion >= langutil::EVMVersion::cancun())
 		magicVariableDeclarations.push_back(
 			magicVarDecl("blobhash", TypeProvider::function(strings{"uint256"}, strings{"bytes32"}, FunctionType::Kind::BlobHash, StateMutability::View))
+		);
+
+	// Like `blobhash`, the function is not declared for earlier EVM versions, so that the name stays free for user code.
+	if (_evmVersion.hasSetCodeFrom())
+		magicVariableDeclarations.push_back(
+			magicVarDecl("setcodefrom", TypeProvider::function(strings{"address"}, strings{"bool"}, FunctionType::Kind::SetCodeFrom, StateMutability::NonPayable))
 		);
 
 	return magicVariableDeclarations;

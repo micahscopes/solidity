@@ -1565,12 +1565,14 @@ void IRGeneratorForStatements::endVisit(FunctionCall const& _functionCall)
 	case FunctionType::Kind::Selfdestruct:
 	case FunctionType::Kind::BlockHash:
 	case FunctionType::Kind::BlobHash:
+	case FunctionType::Kind::SetCodeFrom:
 	{
 		static std::map<FunctionType::Kind, std::string> functions = {
 			{FunctionType::Kind::GasLeft, "gas"},
 			{FunctionType::Kind::Selfdestruct, "selfdestruct"},
 			{FunctionType::Kind::BlockHash, "blockhash"},
 			{FunctionType::Kind::BlobHash, "blobhash"},
+			{FunctionType::Kind::SetCodeFrom, "setcodefrom"},
 		};
 		solAssert(functions.find(functionType->kind()) != functions.end());
 
@@ -1641,6 +1643,34 @@ void IRGeneratorForStatements::endVisit(FunctionCall const& _functionCall)
 			std::string const data = expressionAsType(*arguments[1], *parameterTypes[1]);
 			appendCode() << "approve(add(" << data << ", 32), mload(" << data << "), " << scope << ")\n";
 		}
+		break;
+	}
+	case FunctionType::Kind::TxTrace:
+	{
+		solAssert(arguments.size() == 1);
+		define(_functionCall) <<
+			"txtrace(" <<
+			formatNumber(MagicType::calledTransactionMember(_functionCall).parameter) << ", " <<
+			expressionAsType(*arguments[0], *parameterTypes[0]) <<
+			")\n";
+		break;
+	}
+	case FunctionType::Kind::TxEventData:
+	{
+		solAssert(arguments.size() == 1);
+		appendCode() << Whiskers(R"(
+			let <event> := <eventIndex>
+			let <length> := txtrace(0x18, <event>)
+			let <result> := <allocationFunction>(add(<length>, 32))
+			mstore(<result>, <length>)
+			eventdatacopy(<event>, add(<result>, 32), 0, <length>)
+		)")
+		("event", m_context.newYulVariable())
+		("eventIndex", expressionAsType(*arguments[0], *parameterTypes[0]))
+		("length", m_context.newYulVariable())
+		("allocationFunction", m_utils.allocationFunction())
+		("result", IRVariable(_functionCall).commaSeparatedList())
+		.render();
 		break;
 	}
 	case FunctionType::Kind::Creation:
@@ -1997,8 +2027,13 @@ void IRGeneratorForStatements::endVisit(MemberAccess const& _memberAccess)
 			// The members that are functions are called, not evaluated.
 			if (!transactionMember.function)
 			{
-				solAssert(transactionMember.instruction == evmasm::Instruction::TXPARAM, "");
-				define(_memberAccess) << "txparam(" << formatNumber(transactionMember.parameter) << ")\n";
+				if (transactionMember.instruction == evmasm::Instruction::TXPARAM)
+					define(_memberAccess) << "txparam(" << formatNumber(transactionMember.parameter) << ")\n";
+				else
+				{
+					solAssert(transactionMember.instruction == evmasm::Instruction::TXTRACE, "");
+					define(_memberAccess) << "txtrace(" << formatNumber(transactionMember.parameter) << ", 0)\n";
+				}
 			}
 		}
 		else if (member == "coinbase")

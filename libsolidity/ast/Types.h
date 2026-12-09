@@ -1312,6 +1312,9 @@ public:
 		TxFrameData, ///< FRAMEPARAM and FRAMEDATACOPY, `tx.framedata(index)`
 		TxHasClaim, ///< HASCLAIM, `tx.hasclaim(verifier, key, message)`
 		TxApprove, ///< APPROVE, `tx.approve(scope)` and `tx.approve(scope, data)`
+		TxTrace, ///< TXTRACE, the members `tx.<field>(index)` of the transaction trace of EIP-7906
+		TxEventData, ///< TXTRACE and EVENTDATACOPY, `tx.eventdata(index)`
+		SetCodeFrom, ///< SETCODEFROM
 		AddMod, ///< ADDMOD
 		MulMod, ///< MULMOD
 		ArrayPush, ///< .push() to a dynamically sized array in storage
@@ -1741,7 +1744,7 @@ public:
 	Type const* mobileType() const override { return nullptr; }
 
 	/// A member of the magic variable `tx` that gives access to an instruction of the frame transaction
-	/// proposals (EIP-8141). It is either a value, read with TXPARAM, or a function that is called.
+	/// proposals (EIP-8141, EIP-7906). It is either a value, read with TXPARAM or TXTRACE, or a function that is called.
 	struct TransactionMember
 	{
 		std::string name;
@@ -1754,10 +1757,11 @@ public:
 		StateMutability mutability = StateMutability::View;
 		/// The instruction that the member needs; the member is available if the EVM version has it.
 		evmasm::Instruction instruction;
-		/// The constant operand that selects the value (the `param` of TXPARAM and FRAMEPARAM).
+		/// The constant operand that selects the value (the `param` of TXPARAM, FRAMEPARAM and TXTRACE).
 		u256 parameter;
 	};
-	/// @returns the members of `tx` that read the instructions of the frame transaction proposals.
+	/// @returns the members of `tx` that read the instructions of the frame transaction proposals and of the
+	/// transaction trace.
 	/// The list holds one entry for each overload.
 	static std::vector<TransactionMember> const& transactionMembers();
 	/// @returns the first entry of transactionMembers() with the given name or nullptr.

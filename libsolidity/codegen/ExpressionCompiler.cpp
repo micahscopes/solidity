@@ -1162,6 +1162,41 @@ bool ExpressionCompiler::visit(FunctionCall const& _functionCall)
 			m_context << Instruction::APPROVE;
 			break;
 		}
+		case FunctionType::Kind::TxTrace:
+		{
+			// Stack for the instruction: parameter on top, then the index.
+			acceptAndConvert(*arguments[0], *function.parameterTypes()[0], true);
+			m_context << MagicType::calledTransactionMember(_functionCall).parameter << Instruction::TXTRACE;
+			break;
+		}
+		case FunctionType::Kind::TxEventData:
+		{
+			acceptAndConvert(*arguments[0], *function.parameterTypes()[0], true);
+			// Stack: <event index>
+			m_context << Instruction::DUP1 << u256(0x18) << Instruction::TXTRACE;
+			// Stack: <event index> <length>
+			m_context << Instruction::DUP1;
+			// Account for the size field of `bytes memory`
+			m_context << u256(32) << Instruction::ADD;
+			utils().allocateMemory();
+			// Stack: <event index> <length> <mem_offset>
+
+			// Store the length at mem_offset
+			m_context << Instruction::DUP2 << Instruction::DUP2 << Instruction::MSTORE;
+
+			// Copy the data: event index (top), memOffset, dataOffset, length
+			m_context << Instruction::DUP2 << u256(0) << Instruction::DUP3;
+			m_context << u256(32) << Instruction::ADD << Instruction::DUP6 << Instruction::EVENTDATACOPY;
+			// Stack: <event index> <length> <mem_offset>
+			m_context << Instruction::SWAP2 << Instruction::POP << Instruction::POP;
+			break;
+		}
+		case FunctionType::Kind::SetCodeFrom:
+		{
+			acceptAndConvert(*arguments[0], *function.parameterTypes()[0], true);
+			m_context << Instruction::SETCODEFROM;
+			break;
+		}
 		case FunctionType::Kind::AddMod:
 		case FunctionType::Kind::MulMod:
 		{
@@ -2037,8 +2072,15 @@ bool ExpressionCompiler::visit(MemberAccess const& _memberAccess)
 			// The members that are functions are called, not evaluated.
 			if (!transactionMember.function)
 			{
-				solAssert(transactionMember.instruction == evmasm::Instruction::TXPARAM, "");
-				m_context << transactionMember.parameter << Instruction::TXPARAM;
+				solAssert(
+					transactionMember.instruction == Instruction::TXPARAM ||
+					transactionMember.instruction == Instruction::TXTRACE,
+					""
+				);
+				// TXTRACE takes the index of an entry below the parameter, which is zero for a value.
+				if (transactionMember.instruction == Instruction::TXTRACE)
+					m_context << u256(0);
+				m_context << transactionMember.parameter << transactionMember.instruction;
 			}
 		}
 		else if (member == "coinbase")

@@ -581,7 +581,9 @@ bool SMTEncoder::visit(FunctionCall const& _funCall)
 		funType.kind() == FunctionType::Kind::TxFrameDataWord ||
 		funType.kind() == FunctionType::Kind::TxFrameData ||
 		funType.kind() == FunctionType::Kind::TxHasClaim ||
-		funType.kind() == FunctionType::Kind::TxApprove
+		funType.kind() == FunctionType::Kind::TxApprove ||
+		funType.kind() == FunctionType::Kind::TxTrace ||
+		funType.kind() == FunctionType::Kind::TxEventData
 	)
 	{
 		for (auto const& argument: _funCall.arguments())
@@ -661,6 +663,7 @@ void SMTEncoder::endVisit(FunctionCall const& _funCall)
 	case FunctionType::Kind::TxFrameParam:
 	case FunctionType::Kind::TxFrameDataWord:
 	case FunctionType::Kind::TxHasClaim:
+	case FunctionType::Kind::TxTrace:
 		// The result depends on the transaction and the frames. It is an arbitrary value of its type.
 		m_context.setUnknownValue(*m_context.expression(_funCall));
 		break;
