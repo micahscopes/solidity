@@ -573,6 +573,22 @@ bool SMTEncoder::visit(FunctionCall const& _funCall)
 			arg->accept(*this);
 		return false;
 	}
+
+	// The members of `tx` of the frame transaction proposals have no value as expressions: the call is encoded in
+	// endVisit, so only the arguments are visited. This avoids a warning about the unsupported type of `tx`.
+	else if (
+		funType.kind() == FunctionType::Kind::TxFrameParam ||
+		funType.kind() == FunctionType::Kind::TxFrameDataWord ||
+		funType.kind() == FunctionType::Kind::TxFrameData ||
+		funType.kind() == FunctionType::Kind::TxHasClaim ||
+		funType.kind() == FunctionType::Kind::TxApprove
+	)
+	{
+		for (auto const& argument: _funCall.arguments())
+			if (argument)
+				argument->accept(*this);
+		return false;
+	}
 	return true;
 }
 
@@ -641,6 +657,12 @@ void SMTEncoder::endVisit(FunctionCall const& _funCall)
 		break;
 	case FunctionType::Kind::BlobHash:
 		visitBlobHash(_funCall);
+		break;
+	case FunctionType::Kind::TxFrameParam:
+	case FunctionType::Kind::TxFrameDataWord:
+	case FunctionType::Kind::TxHasClaim:
+		// The result depends on the transaction and the frames. It is an arbitrary value of its type.
+		m_context.setUnknownValue(*m_context.expression(_funCall));
 		break;
 	case FunctionType::Kind::AddMod:
 	case FunctionType::Kind::MulMod:

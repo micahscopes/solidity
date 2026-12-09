@@ -3370,9 +3370,23 @@ bool TypeChecker::visit(MemberAccess const& _memberAccess)
 				_memberAccess.annotation().isRuntimeConstant = true;
 			break;
 		}
+		case MagicType::Kind::Transaction:
+		{
+			// The members of the frame transaction proposals exist in the type at every EVM version,
+			// like "slotnum", and need an EVM version that has their instruction.
+			if (
+				MagicType::TransactionMember const* member = MagicType::transactionMember(memberName);
+				member && !m_evmVersion.hasOpcode(member->instruction)
+			)
+				m_errorReporter.typeError(
+					5214_error,
+					_memberAccess.location(),
+					fmt::format(R"("{}" is not supported by the VM version.)", memberName)
+				);
+			break;
+		}
 		// Empty cases.
 		case MagicType::Kind::Message:
-		case MagicType::Kind::Transaction:
 		case MagicType::Kind::Error:
 			break;
 		}

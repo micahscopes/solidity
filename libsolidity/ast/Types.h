@@ -42,6 +42,12 @@
 #include <set>
 #include <string>
 #include <utility>
+#include <vector>
+
+namespace solidity::evmasm
+{
+enum class Instruction: uint8_t;
+}
 
 namespace solidity::frontend
 {
@@ -1301,6 +1307,11 @@ public:
 		SetValue, ///< modify the default value transfer for the function call
 		BlockHash, ///< BLOCKHASH
 		BlobHash, ///< BLOBHASH
+		TxFrameParam, ///< FRAMEPARAM, the members `tx.frame<field>(index)`
+		TxFrameDataWord, ///< FRAMEDATALOAD, `tx.framedataword(index, offset)`
+		TxFrameData, ///< FRAMEPARAM and FRAMEDATACOPY, `tx.framedata(index)`
+		TxHasClaim, ///< HASCLAIM, `tx.hasclaim(verifier, key, message)`
+		TxApprove, ///< APPROVE, `tx.approve(scope)` and `tx.approve(scope, data)`
 		AddMod, ///< ADDMOD
 		MulMod, ///< MULMOD
 		ArrayPush, ///< .push() to a dynamically sized array in storage
@@ -1728,6 +1739,32 @@ public:
 	Type const* typeArgument() const;
 
 	Type const* mobileType() const override { return nullptr; }
+
+	/// A member of the magic variable `tx` that gives access to an instruction of the frame transaction
+	/// proposals (EIP-8141). It is either a value, read with TXPARAM, or a function that is called.
+	struct TransactionMember
+	{
+		std::string name;
+		/// The kind of the function type of a member that is called, empty for a member that is a value.
+		std::optional<FunctionType::Kind> function;
+		/// Names of the elementary types of the parameters (for a function).
+		std::vector<std::string> parameterTypes;
+		/// Name of the elementary type of the value or of the return value, empty for no return value.
+		std::string resultType;
+		StateMutability mutability = StateMutability::View;
+		/// The instruction that the member needs; the member is available if the EVM version has it.
+		evmasm::Instruction instruction;
+		/// The constant operand that selects the value (the `param` of TXPARAM and FRAMEPARAM).
+		u256 parameter;
+	};
+	/// @returns the members of `tx` that read the instructions of the frame transaction proposals.
+	/// The list holds one entry for each overload.
+	static std::vector<TransactionMember> const& transactionMembers();
+	/// @returns the first entry of transactionMembers() with the given name or nullptr.
+	static TransactionMember const* transactionMember(std::string const& _name);
+	/// @returns the entry that a call of a member of `tx` refers to. Asserts that the called expression is a
+	/// member access to a member of `tx`. For an overloaded member any entry of the name is returned.
+	static TransactionMember const& calledTransactionMember(FunctionCall const& _call);
 
 protected:
 	std::vector<std::tuple<std::string, Type const*>> makeStackItems() const override { return {}; }

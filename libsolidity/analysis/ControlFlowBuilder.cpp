@@ -305,7 +305,10 @@ bool ControlFlowBuilder::visit(FunctionCall const& _functionCall)
 	if (auto functionType = dynamic_cast<FunctionType const*>(_functionCall.expression().annotation().type))
 		switch (functionType->kind())
 		{
+			// Like `revert`, the call ends the function without returning a value. APPROVE ends the call frame
+			// successfully, but no code after it runs and the return values are not read.
 			case FunctionType::Kind::Revert:
+			case FunctionType::Kind::TxApprove:
 				visitNode(_functionCall);
 				_functionCall.expression().accept(*this);
 				ASTNode::listAccept(_functionCall.arguments(), *this);

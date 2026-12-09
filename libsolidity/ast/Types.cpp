@@ -29,6 +29,8 @@
 
 #include <libsolidity/analysis/ConstantEvaluator.h>
 
+#include <libevmasm/Instruction.h>
+
 #include <libsolutil/Algorithms.h>
 #include <libsolutil/CommonData.h>
 #include <libsolutil/CommonIO.h>
@@ -3210,6 +3212,11 @@ std::string FunctionType::richIdentifier() const
 	case Kind::ABIEncodeWithSignature: id += "abiencodewithsignature"; break;
 	case Kind::ABIDecode: id += "abidecode"; break;
 	case Kind::BlobHash: id += "blobhash"; break;
+	case Kind::TxFrameParam: id += "txframeparam"; break;
+	case Kind::TxFrameDataWord: id += "txframedataword"; break;
+	case Kind::TxFrameData: id += "txframedata"; break;
+	case Kind::TxHasClaim: id += "txhasclaim"; break;
+	case Kind::TxApprove: id += "txapprove"; break;
 	case Kind::MetaType: id += "metatype"; break;
 	case Kind::ERC7201: id += "erc7201"; break;
 	}
@@ -4292,10 +4299,26 @@ MemberList::MemberMap MagicType::nativeMembers(ASTNode const*) const
 			{"sig", TypeProvider::fixedBytes(4)}
 		});
 	case Kind::Transaction:
-		return MemberList::MemberMap({
+	{
+		MemberList::MemberMap members{
 			{"origin", TypeProvider::address()},
 			{"gasprice", TypeProvider::uint256()}
-		});
+		};
+		for (TransactionMember const& member: transactionMembers())
+			if (member.function)
+				members.emplace_back(
+					member.name.c_str(),
+					TypeProvider::function(
+						strings(member.parameterTypes.begin(), member.parameterTypes.end()),
+						member.resultType.empty() ? strings{} : strings{member.resultType},
+						*member.function,
+						member.mutability
+					)
+				);
+			else
+				members.emplace_back(member.name.c_str(), TypeProvider::fromElementaryTypeName(member.resultType));
+		return members;
+	}
 	case Kind::ABI:
 		return MemberList::MemberMap({
 			{"encode", TypeProvider::function(
@@ -4436,6 +4459,147 @@ Type const* MagicType::typeArgument() const
 	solAssert(m_kind == Kind::MetaType, "");
 	solAssert(m_typeArgument, "");
 	return m_typeArgument;
+}
+
+std::vector<MagicType::TransactionMember> const& MagicType::transactionMembers()
+{
+	using Instruction = evmasm::Instruction;
+	// The members are listed in the order of the tables of EIP-8141. The value members are read with TXPARAM
+	// and the members of the form `frame<field>(index)` with FRAMEPARAM; both are selected by a constant operand.
+	static std::vector<TransactionMember> const members = []
+	{
+		std::vector<TransactionMember> result;
+		auto value = [&](std::string _name, std::string _type, Instruction _instruction, u256 _parameter)
+		{
+			result.push_back(TransactionMember{
+				std::move(_name),
+				std::nullopt,
+				{},
+				std::move(_type),
+				StateMutability::View,
+				_instruction,
+				std::move(_parameter)
+			});
+		};
+		auto function = [&](
+			std::string _name,
+			FunctionType::Kind _kind,
+			std::vector<std::string> _parameterTypes,
+			std::string _resultType,
+			StateMutability _mutability,
+			Instruction _instruction,
+			u256 _parameter = 0
+		)
+		{
+			result.push_back(TransactionMember{
+				std::move(_name),
+				_kind,
+				std::move(_parameterTypes),
+				std::move(_resultType),
+				_mutability,
+				_instruction,
+				std::move(_parameter)
+			});
+		};
+		auto frameParam = [&](std::string _name, std::string _type, u256 _parameter)
+		{
+			function(
+				std::move(_name),
+				FunctionType::Kind::TxFrameParam,
+				{"uint256"},
+				std::move(_type),
+				StateMutability::View,
+				Instruction::FRAMEPARAM,
+				std::move(_parameter)
+			);
+		};
+
+		value("txtype", "uint256", Instruction::TXPARAM, 0x00);
+		value("nonce", "uint256", Instruction::TXPARAM, 0x01);
+		value("sender", "address", Instruction::TXPARAM, 0x02);
+		value("maxpriorityfee", "uint256", Instruction::TXPARAM, 0x03);
+		value("maxfee", "uint256", Instruction::TXPARAM, 0x04);
+		value("blobcount", "uint256", Instruction::TXPARAM, 0x07);
+		value("sighash", "bytes32", Instruction::TXPARAM, 0x08);
+		value("framecount", "uint256", Instruction::TXPARAM, 0x09);
+		value("frameindex", "uint256", Instruction::TXPARAM, 0x0a);
+		value("stategasleft", "uint256", Instruction::TXPARAM, 0x0b);
+
+		frameParam("frametarget", "address", 0x00);
+		frameParam("framegaslimit", "uint256", 0x01);
+		frameParam("framemode", "uint256", 0x02);
+		frameParam("frameflags", "uint256", 0x03);
+		frameParam("framedatalength", "uint256", 0x04);
+		frameParam("framestatus", "uint256", 0x05);
+		frameParam("framescope", "uint256", 0x06);
+		frameParam("frameatomic", "bool", 0x07);
+		frameParam("framevalue", "uint256", 0x08);
+		frameParam("framestategaslimit", "uint256", 0x09);
+		frameParam("framegasused", "uint256", 0x0a);
+		frameParam("framestategasused", "uint256", 0x0b);
+
+		function(
+			"framedataword",
+			FunctionType::Kind::TxFrameDataWord,
+			{"uint256", "uint256"},
+			"bytes32",
+			StateMutability::View,
+			Instruction::FRAMEDATALOAD
+		);
+		function(
+			"framedata",
+			FunctionType::Kind::TxFrameData,
+			{"uint256"},
+			"bytes memory",
+			StateMutability::View,
+			Instruction::FRAMEDATACOPY
+		);
+		function(
+			"hasclaim",
+			FunctionType::Kind::TxHasClaim,
+			{"address", "bytes32", "bytes32"},
+			"bool",
+			StateMutability::View,
+			Instruction::HASCLAIM
+		);
+		function(
+			"approve",
+			FunctionType::Kind::TxApprove,
+			{"uint256"},
+			"",
+			StateMutability::NonPayable,
+			Instruction::APPROVE
+		);
+		function(
+			"approve",
+			FunctionType::Kind::TxApprove,
+			{"uint256", "bytes memory"},
+			"",
+			StateMutability::NonPayable,
+			Instruction::APPROVE
+		);
+		return result;
+	}();
+	return members;
+}
+
+MagicType::TransactionMember const* MagicType::transactionMember(std::string const& _name)
+{
+	for (TransactionMember const& member: transactionMembers())
+		if (member.name == _name)
+			return &member;
+	return nullptr;
+}
+
+MagicType::TransactionMember const& MagicType::calledTransactionMember(FunctionCall const& _call)
+{
+	auto const* memberAccess = dynamic_cast<MemberAccess const*>(resolveOuterUnaryTuples(&_call.expression()));
+	solAssert(memberAccess, "");
+	auto const* magicType = dynamic_cast<MagicType const*>(memberAccess->expression().annotation().type);
+	solAssert(magicType && magicType->kind() == Kind::Transaction, "");
+	TransactionMember const* member = transactionMember(memberAccess->memberName());
+	solAssert(member, "");
+	return *member;
 }
 
 Type const* InaccessibleDynamicType::decodingType() const

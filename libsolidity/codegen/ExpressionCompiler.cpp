@@ -1100,6 +1100,68 @@ bool ExpressionCompiler::visit(FunctionCall const& _functionCall)
 				m_context << Instruction::BLOBHASH;
 			break;
 		}
+		case FunctionType::Kind::TxFrameParam:
+		{
+			// Stack for the instruction: frame index on top, then the parameter.
+			m_context << MagicType::calledTransactionMember(_functionCall).parameter;
+			acceptAndConvert(*arguments[0], *function.parameterTypes()[0], true);
+			m_context << Instruction::FRAMEPARAM;
+			break;
+		}
+		case FunctionType::Kind::TxFrameDataWord:
+		{
+			// Stack for the instruction: offset on top, then the frame index.
+			acceptAndConvert(*arguments[0], *function.parameterTypes()[0], true);
+			acceptAndConvert(*arguments[1], *function.parameterTypes()[1], true);
+			m_context << Instruction::FRAMEDATALOAD;
+			break;
+		}
+		case FunctionType::Kind::TxFrameData:
+		{
+			acceptAndConvert(*arguments[0], *function.parameterTypes()[0], true);
+			// Stack: <frame index>
+			m_context << Instruction::DUP1 << u256(0x04) << Instruction::SWAP1 << Instruction::FRAMEPARAM;
+			// Stack: <frame index> <length>
+			m_context << Instruction::DUP1;
+			// Account for the size field of `bytes memory`
+			m_context << u256(32) << Instruction::ADD;
+			utils().allocateMemory();
+			// Stack: <frame index> <length> <mem_offset>
+
+			// Store the length at mem_offset
+			m_context << Instruction::DUP2 << Instruction::DUP2 << Instruction::MSTORE;
+
+			// Copy the data: memOffset (top), dataOffset, length, frame index
+			m_context << Instruction::DUP3 << Instruction::DUP3 << u256(0) << Instruction::DUP4;
+			m_context << u256(32) << Instruction::ADD << Instruction::FRAMEDATACOPY;
+			// Stack: <frame index> <length> <mem_offset>
+			m_context << Instruction::SWAP2 << Instruction::POP << Instruction::POP;
+			break;
+		}
+		case FunctionType::Kind::TxHasClaim:
+		{
+			// Stack for the instruction: verifier on top, then the key, then the message.
+			for (unsigned i = 3; i > 0; --i)
+				acceptAndConvert(*arguments[i - 1], *function.parameterTypes()[i - 1], true);
+			m_context << Instruction::HASCLAIM;
+			break;
+		}
+		case FunctionType::Kind::TxApprove:
+		{
+			// Stack for the instruction: offset on top, then the length, then the scope.
+			acceptAndConvert(*arguments[0], *function.parameterTypes()[0], true);
+			if (arguments.size() == 1)
+				m_context << u256(0) << u256(0);
+			else
+			{
+				acceptAndConvert(*arguments[1], *function.parameterTypes()[1], true);
+				// Stack: <scope> <pointer to the bytes in memory>
+				m_context << Instruction::DUP1 << Instruction::MLOAD << Instruction::SWAP1;
+				m_context << u256(32) << Instruction::ADD;
+			}
+			m_context << Instruction::APPROVE;
+			break;
+		}
 		case FunctionType::Kind::AddMod:
 		case FunctionType::Kind::MulMod:
 		{
@@ -1967,8 +2029,19 @@ bool ExpressionCompiler::visit(MemberAccess const& _memberAccess)
 			);
 		break;
 	case Type::Category::Magic:
-		// we can ignore the kind of magic and only look at the name of the member
-		if (member == "coinbase")
+		// we can ignore the kind of magic and only look at the name of the member, except for `tx`,
+		// where the name of a member (such as `sender`) can be the name of a member of another magic variable.
+		if (auto const* magicType = dynamic_cast<MagicType const*>(_memberAccess.expression().annotation().type); magicType->kind() == MagicType::Kind::Transaction && MagicType::transactionMember(member))
+		{
+			MagicType::TransactionMember const& transactionMember = *MagicType::transactionMember(member);
+			// The members that are functions are called, not evaluated.
+			if (!transactionMember.function)
+			{
+				solAssert(transactionMember.instruction == evmasm::Instruction::TXPARAM, "");
+				m_context << transactionMember.parameter << Instruction::TXPARAM;
+			}
+		}
+		else if (member == "coinbase")
 			m_context << Instruction::COINBASE;
 		else if (member == "timestamp")
 			m_context << Instruction::TIMESTAMP;

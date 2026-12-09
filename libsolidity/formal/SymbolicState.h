@@ -83,6 +83,7 @@ private:
  *   - msg value
  *   - tx gasprice
  *   - tx origin
+ *   - tx values of frame transactions (one entry for each member of `tx` that has no arguments and reads TXPARAM)
  */
 class SymbolicState
 {

@@ -671,7 +671,7 @@ smtutil::Expression assignMember(smtutil::Expression const _tuple, std::map<std:
 std::map<std::string, frontend::Type const*> transactionMemberTypes()
 {
 	// TODO: gasleft
-	return {
+	std::map<std::string, frontend::Type const*> types{
 		{"block.basefee", TypeProvider::uint256()},
 		{"block.blobbasefee", TypeProvider::uint256()},
 		{"block.chainid", TypeProvider::uint256()},
@@ -690,6 +690,11 @@ std::map<std::string, frontend::Type const*> transactionMemberTypes()
 		{"tx.gasprice", TypeProvider::uint256()},
 		{"tx.origin", TypeProvider::address()}
 	};
+	// The values of the frame transaction proposals are unconstrained values of their types.
+	for (auto const& member: MagicType::transactionMembers())
+		if (!member.function)
+			types.emplace("tx." + member.name, TypeProvider::fromElementaryTypeName(member.resultType));
+	return types;
 }
 
 std::map<std::string, SortPointer> transactionMemberSorts()

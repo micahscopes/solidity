@@ -1580,6 +1580,69 @@ void IRGeneratorForStatements::endVisit(FunctionCall const& _functionCall)
 		define(_functionCall) << functions[functionType->kind()] << "(" << args << ")\n";
 		break;
 	}
+	case FunctionType::Kind::TxFrameParam:
+	{
+		solAssert(arguments.size() == 1);
+		define(_functionCall) <<
+			"frameparam(" <<
+			expressionAsType(*arguments[0], *parameterTypes[0]) << ", " <<
+			formatNumber(MagicType::calledTransactionMember(_functionCall).parameter) <<
+			")\n";
+		break;
+	}
+	case FunctionType::Kind::TxFrameDataWord:
+	{
+		solAssert(arguments.size() == 2);
+		define(_functionCall) <<
+			"framedataload(" <<
+			expressionAsType(*arguments[1], *parameterTypes[1]) << ", " <<
+			expressionAsType(*arguments[0], *parameterTypes[0]) <<
+			")\n";
+		break;
+	}
+	case FunctionType::Kind::TxFrameData:
+	{
+		solAssert(arguments.size() == 1);
+		appendCode() << Whiskers(R"(
+			let <frame> := <frameIndex>
+			let <length> := frameparam(<frame>, 0x04)
+			let <result> := <allocationFunction>(add(<length>, 32))
+			mstore(<result>, <length>)
+			framedatacopy(add(<result>, 32), 0, <length>, <frame>)
+		)")
+		("frame", m_context.newYulVariable())
+		("frameIndex", expressionAsType(*arguments[0], *parameterTypes[0]))
+		("length", m_context.newYulVariable())
+		("allocationFunction", m_utils.allocationFunction())
+		("result", IRVariable(_functionCall).commaSeparatedList())
+		.render();
+		break;
+	}
+	case FunctionType::Kind::TxHasClaim:
+	{
+		solAssert(arguments.size() == 3);
+		define(_functionCall) <<
+			"hasclaim(" <<
+			expressionAsType(*arguments[0], *parameterTypes[0]) << ", " <<
+			expressionAsType(*arguments[1], *parameterTypes[1]) << ", " <<
+			expressionAsType(*arguments[2], *parameterTypes[2]) <<
+			")\n";
+		break;
+	}
+	case FunctionType::Kind::TxApprove:
+	{
+		solAssert(arguments.size() == parameterTypes.size());
+		solAssert(arguments.size() == 1 || arguments.size() == 2);
+		std::string const scope = expressionAsType(*arguments[0], *parameterTypes[0]);
+		if (arguments.size() == 1)
+			appendCode() << "approve(0, 0, " << scope << ")\n";
+		else
+		{
+			std::string const data = expressionAsType(*arguments[1], *parameterTypes[1]);
+			appendCode() << "approve(add(" << data << ", 32), mload(" << data << "), " << scope << ")\n";
+		}
+		break;
+	}
 	case FunctionType::Kind::Creation:
 	{
 		solAssert(!functionType->gasSet(), "Gas limit set for contract creation.");
@@ -1926,8 +1989,19 @@ void IRGeneratorForStatements::endVisit(MemberAccess const& _memberAccess)
 			);
 		break;
 	case Type::Category::Magic:
-		// we can ignore the kind of magic and only look at the name of the member
-		if (member == "coinbase")
+		// we can ignore the kind of magic and only look at the name of the member, except for `tx`,
+		// where the name of a member (such as `sender`) can be the name of a member of another magic variable.
+		if (auto const* magicType = dynamic_cast<MagicType const*>(_memberAccess.expression().annotation().type); magicType->kind() == MagicType::Kind::Transaction && MagicType::transactionMember(member))
+		{
+			MagicType::TransactionMember const& transactionMember = *MagicType::transactionMember(member);
+			// The members that are functions are called, not evaluated.
+			if (!transactionMember.function)
+			{
+				solAssert(transactionMember.instruction == evmasm::Instruction::TXPARAM, "");
+				define(_memberAccess) << "txparam(" << formatNumber(transactionMember.parameter) << ")\n";
+			}
+		}
+		else if (member == "coinbase")
 			define(_memberAccess) << "coinbase()\n";
 		else if (member == "timestamp")
 			define(_memberAccess) << "timestamp()\n";

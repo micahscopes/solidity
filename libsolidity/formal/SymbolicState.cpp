@@ -224,7 +224,15 @@ smtutil::Expression SymbolicState::evmParisConstraints() const
 
 smtutil::Expression SymbolicState::txTypeConstraints() const
 {
+	smtutil::Expression frameConstraints(true);
+	for (auto const& member: MagicType::transactionMembers())
+		if (!member.function)
+			frameConstraints = frameConstraints && smt::symbolicUnknownConstraints(
+				m_tx.member("tx." + member.name),
+				TypeProvider::fromElementaryTypeName(member.resultType)
+			);
 	return
+		frameConstraints &&
 		evmParisConstraints() &&
 		smt::symbolicUnknownConstraints(m_tx.member("block.basefee"), TypeProvider::uint256()) &&
 		smt::symbolicUnknownConstraints(m_tx.member("block.blobbasefee"), TypeProvider::uint256()) &&
