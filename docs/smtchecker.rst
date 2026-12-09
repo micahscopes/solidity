@@ -890,6 +890,10 @@ the arguments.
 |``blockhash``, ``keccak256``,      |                                      |
 |``ecrecover``, ``ripemd160``       |                                      |
 +-----------------------------------+--------------------------------------+
+|``tx.frame<field>``,               |Arbitrary value of the result type.   |
+|``tx.framedataword``,              |``tx.framedata`` and ``tx.approve``   |
+|``tx.hasclaim``                    |are unsupported.                      |
++-----------------------------------+--------------------------------------+
 |pure functions without             |Abstracted with UF                    |
 |implementation (external or        |                                      |
 |complex)                           |                                      |

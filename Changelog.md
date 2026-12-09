@@ -2,6 +2,7 @@
 
 Language Features:
 * Yul: Introduce builtins `approve()`, `txparam()`, `framedataload()`, `framedatacopy()`, `frameparam()` and `hasclaim()` for the opcodes of the frame transactions of EIP-8141, `txtrace()` and `eventdatacopy()` for EIP-7906 and `setcodefrom()` for EIP-8298, available since the Bogota EVM version.
+* Type Checker: Introduce the members `tx.txtype`, `tx.nonce`, `tx.sender`, `tx.maxpriorityfee`, `tx.maxfee`, `tx.blobcount`, `tx.sighash`, `tx.framecount`, `tx.frameindex` and `tx.stategasleft`, the functions `tx.frametarget()`, `tx.framegaslimit()`, `tx.framemode()`, `tx.frameflags()`, `tx.framedatalength()`, `tx.framestatus()`, `tx.framescope()`, `tx.frameatomic()`, `tx.framevalue()`, `tx.framestategaslimit()`, `tx.framegasused()`, `tx.framestategasused()`, `tx.framedataword()`, `tx.framedata()`, `tx.hasclaim()` and `tx.approve()` for the instructions of the frame transactions of EIP-8141, available since the Bogota EVM version. `tx.approve()` ends the control flow like `revert()`.
 
 Compiler Features:
 * EVM: Support for the experimental EVM version "Bogota".

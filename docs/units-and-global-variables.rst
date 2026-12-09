@@ -95,6 +95,7 @@ Block and Transaction Properties
 - ``msg.value`` (``uint``): number of wei sent with the message
 - ``tx.gasprice`` (``uint``): gas price of the transaction
 - ``tx.origin`` (``address``): sender of the transaction (full call chain)
+- The other members of ``tx`` read the frames of a frame transaction (``EVM >= Bogota``, experimental), see :ref:`frame-transactions`.
 
 .. note::
     The values of all members of ``msg``, including ``msg.sender`` and
@@ -134,6 +135,84 @@ Block and Transaction Properties
 
 .. note::
     In version 0.7.0, the alias ``now`` (for ``block.timestamp``) was removed.
+
+.. index:: tx;sender, tx;nonce, tx;txtype, tx;sighash, tx;framecount, tx;frameindex, tx;approve, tx;hasclaim, tx;framedata
+.. _frame-transactions:
+
+Frame Transactions
+------------------
+
+The members of ``tx`` below give access to frame transactions (`EIP-8141 <https://eips.ethereum.org/EIPS/eip-8141>`_),
+so that an account can validate and approve a frame transaction without inline assembly.
+They need the experimental EVM version ``bogota`` and are rejected with a type error for earlier EVM versions.
+Each one compiles to the instruction named in this section.
+
+Every one of these members halts the EVM exceptionally unless the code runs in a frame transaction, which uses up all
+gas of the call. Code that is also called in ordinary transactions has to check first that it was called by the
+entry point of a frame, for example with ``msg.sender == address(0xaa)``.
+The members that read a frame (``tx.frame...``) halt as well if the frame index is not smaller than ``tx.framecount``.
+Apart from ``tx.approve``, all of these members are ``view``. None of them is ``pure``.
+
+The values of the transaction (``TXPARAM``) are members without arguments:
+
+- ``tx.txtype`` (``uint256``): the transaction type
+- ``tx.nonce`` (``uint256``): the nonce of the transaction
+- ``tx.sender`` (``address``): the sender of the transaction. This is neither ``tx.origin``, whose instruction halts in a frame, nor ``msg.sender``.
+- ``tx.maxpriorityfee`` (``uint256``): the maximum priority fee per gas
+- ``tx.maxfee`` (``uint256``): the maximum fee
+- ``tx.blobcount`` (``uint256``): the number of blob versioned hashes
+- ``tx.sighash`` (``bytes32``): the canonical signature hash of the transaction, which is the message of a claim over the transaction
+- ``tx.framecount`` (``uint256``): the number of frames
+- ``tx.frameindex`` (``uint256``): the index of the executing frame
+- ``tx.stategasleft`` (``uint256``): the state gas left in the executing frame
+
+The members that read a field of a frame (``FRAMEPARAM``) take the index of the frame:
+
+- ``tx.frametarget(uint256 index) returns (address)``: the target of the frame, which is the sender if the frame has no target
+- ``tx.framegaslimit(uint256 index) returns (uint256)``: the execution gas limit of the frame
+- ``tx.framemode(uint256 index) returns (uint256)``: the mode: ``0`` default, ``1`` verify, ``2`` sender, ``3`` proof
+- ``tx.frameflags(uint256 index) returns (uint256)``: the flags of the frame
+- ``tx.framedatalength(uint256 index) returns (uint256)``: the length of the data of the frame, also for a proof frame
+- ``tx.framestatus(uint256 index) returns (uint256)``: ``0`` failure, ``1`` success, ``2`` skipped. Halts for the executing frame and for later frames.
+- ``tx.framescope(uint256 index) returns (uint256)``: the scope that the frame may approve: ``1`` payment, ``2`` execution, ``3`` both
+- ``tx.frameatomic(uint256 index) returns (bool)``: whether the frame is part of an atomic batch
+- ``tx.framevalue(uint256 index) returns (uint256)``: the value of the frame
+- ``tx.framestategaslimit(uint256 index) returns (uint256)``: the state gas limit of the frame
+- ``tx.framegasused(uint256 index) returns (uint256)``: the execution gas used by the frame. Halts for the executing frame and for later frames.
+- ``tx.framestategasused(uint256 index) returns (uint256)``: the state gas used by the frame. Halts for the executing frame and for later frames.
+
+The data of a frame (``FRAMEDATALOAD``, ``FRAMEDATACOPY``) cannot be read while a proof frame executes or from a proof frame:
+
+- ``tx.framedataword(uint256 index, uint256 offset) returns (bytes32)``: a word of the data of the frame, read like ``CALLDATALOAD`` (zero padded at the end)
+- ``tx.framedata(uint256 index) returns (bytes memory)``: a copy of the data of the frame in memory
+
+The claim check and the approval:
+
+- ``tx.hasclaim(address verifier, bytes32 key, bytes32 message) returns (bool)`` (``HASCLAIM``): whether a proof frame of the transaction proves a claim
+  that ``verifier`` accepted a proof for ``key`` and ``message``.
+  The message has to be given. Use ``tx.sighash`` for a claim over the transaction.
+- ``tx.approve(uint256 scope)`` and ``tx.approve(uint256 scope, bytes memory data)`` (``APPROVE``): approves ``scope`` (``1`` payment, ``2`` execution, ``3`` both)
+  and ends the call frame successfully like ``return``, with no return data or with ``data`` as return data.
+  The call reverts if the frame may not approve ``scope``.
+  Like ``revert``, the call ends the control flow: code after it is unreachable, and a function that ends in it needs no return statement.
+  A function that calls it cannot be ``view`` or ``pure``.
+
+.. code-block:: solidity
+
+    // SPDX-License-Identifier: GPL-3.0
+    pragma solidity >=0.9.1 <0.10.0;
+
+    contract Account {
+        bytes32 owner;
+
+        function validate() external {
+            require(msg.sender == address(0xaa));
+            uint256 index = tx.frameindex;
+            require(tx.framemode(index) == 1); // a verify frame
+            require(tx.hasclaim(address(0x81a3), owner, tx.sighash));
+            tx.approve(tx.framescope(index));
+        }
+    }
 
 .. index:: abi, encoding, packed
 

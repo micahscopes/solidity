@@ -57,7 +57,7 @@ Members of ``address``
 - ``<address payable>.transfer(uint256 amount)``: send given amount of Wei to :ref:`address`, throws on failure (deprecated)
 
 .. index:: blockhash, blobhash, block, block;basefee, block;blobbasefee, block;chainid, block;coinbase, block;difficulty, block;gaslimit, block;number, block;prevrandao, block;slotnum, block;timestamp
-.. index:: gasleft, msg;data, msg;sender, msg;sig, msg;value, tx;gasprice, tx;origin
+.. index:: gasleft, msg;data, msg;sender, msg;sig, msg;value, tx;gasprice, tx;origin, tx;sender, tx;approve, tx;hasclaim
 
 Block and Transaction Properties
 ================================
@@ -84,6 +84,13 @@ Block and Transaction Properties
 - ``msg.value`` (``uint``): number of wei sent with the message
 - ``tx.gasprice`` (``uint``): gas price of the transaction
 - ``tx.origin`` (``address``): sender of the transaction (full call chain)
+- ``tx.txtype``, ``tx.nonce``, ``tx.sender``, ``tx.maxpriorityfee``, ``tx.maxfee``, ``tx.blobcount``, ``tx.sighash``, ``tx.framecount``, ``tx.frameindex``, ``tx.stategasleft``:
+  values of a frame transaction (``EVM >= Bogota``, experimental, see :ref:`frame-transactions`)
+- ``tx.frametarget(uint index)``, ``tx.framegaslimit(uint index)``, ``tx.framemode(uint index)``, ``tx.frameflags(uint index)``, ``tx.framedatalength(uint index)``, ``tx.framestatus(uint index)``, ``tx.framescope(uint index)``, ``tx.frameatomic(uint index)``, ``tx.framevalue(uint index)``, ``tx.framestategaslimit(uint index)``, ``tx.framegasused(uint index)``, ``tx.framestategasused(uint index)``:
+  fields of a frame of a frame transaction (``EVM >= Bogota``)
+- ``tx.framedataword(uint index, uint offset) returns (bytes32)`` and ``tx.framedata(uint index) returns (bytes memory)``: data of a frame (``EVM >= Bogota``)
+- ``tx.hasclaim(address verifier, bytes32 key, bytes32 message) returns (bool)``: whether the transaction proves a claim (``EVM >= Bogota``)
+- ``tx.approve(uint scope)`` and ``tx.approve(uint scope, bytes memory data)``: approve a scope and end the call frame (``EVM >= Bogota``)
 
 .. index:: assert, require, revert
 
