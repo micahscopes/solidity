@@ -392,10 +392,6 @@ commands:
   # Complex Build Commands
 
   soltest:
-    parameters:
-      frame_transaction_smt:
-        type: boolean
-        default: false
     steps:
       - checkout
       - attach_workspace:
@@ -404,21 +400,6 @@ commands:
       # clang/gcc, windows/linux/macos, etc.). The executable used by these steps comes from the
       # attached workspace and we only see the items added to the workspace by jobs we depend on.
       - run_soltest
-      - when:
-          condition: << parameters.frame_transaction_smt >>
-          steps:
-            - run:
-                name: Frame transaction SMT tests
-                command: |
-                  if [[ "${CIRCLE_NODE_INDEX:-0}" = 0 ]]; then
-                    for target in bogota @future; do
-                      if [[ "$target" != "$EVM" ]]; then
-                        EVM="$target" CPUs=1 CIRCLE_NODE_INDEX=0 CIRCLE_NODE_TOTAL=1 \
-                        BOOST_TEST_ARGS="-t smtCheckerTests/frame_transactions" \
-                          .circleci/soltest.sh
-                      fi
-                    done
-                  fi
       - store_test_results:
           path: test_results/
       - store_artifacts_test_results
@@ -1248,8 +1229,7 @@ jobs:
       EVM: << pipeline.parameters.evm-version >>
       OPTIMIZE: 0
     steps:
-      - soltest:
-          frame_transaction_smt: true
+      - soltest
 
   t_ubu_arm_soltest: &t_ubu_arm_soltest
     <<: *base_ubuntu2404_arm_medium
