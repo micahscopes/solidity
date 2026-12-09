@@ -1,9 +1,8 @@
 {
-    // The copies can halt, so they are kept even though the memory is never read.
+    // The copy can halt, so it is kept even though the memory is never read.
     let _0 := 0
     let _32 := 32
     framedatacopy(_0, _0, _32, _0)
-    eventdatacopy(_0, _0, _0, _32)
     sstore(0, 1)
 }
 // ====
@@ -14,9 +13,7 @@
 // {
 //     {
 //         let _0 := 0
-//         let _32 := 32
-//         framedatacopy(_0, _0, _32, _0)
-//         eventdatacopy(_0, _0, _0, _32)
+//         framedatacopy(_0, _0, 32, _0)
 //         sstore(0, 1)
 //     }
 // }
