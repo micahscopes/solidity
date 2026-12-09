@@ -56,7 +56,7 @@ BOOST_AUTO_TEST_CASE(has_opcode)
 		{Instruction::FRAMEDATACOPY, EVMVersion::bogota()},
 		{Instruction::FRAMEPARAM, EVMVersion::bogota()},
 		{Instruction::HASCLAIM, EVMVersion::bogota()},
-		// The proposals of EIP-7906 are not part of hegota-devnet-0 and only exist in @future.
+		// EIP-7906 transaction trace instructions are only available in @future.
 		{Instruction::TXTRACE, EVMVersion::future()},
 		{Instruction::EVENTDATACOPY, EVMVersion::future()},
 		{Instruction::SETSELFDELEGATE, EVMVersion::bogota()},
