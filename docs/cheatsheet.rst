@@ -133,7 +133,7 @@ Mathematical and Cryptographic Functions
 - ``erc7201(string memory id) returns (uint)``: compute the base slot of an ``erc7201`` storage namespace.
   Can be used in compile time context.
 
-.. index:: this, super, selfdestruct
+.. index:: this, super, selfdestruct, setselfdelegate
 
 Contract-related
 ================
@@ -142,7 +142,7 @@ Contract-related
 - ``super``: a contract one level higher in the inheritance hierarchy
 - ``selfdestruct(address payable recipient)``: send all funds to the given address and (only on EVMs before Cancun or when invoked within the transaction creating the contract) destroy the contract.
 - ``setselfdelegate(address delegate) returns (bool)``: set the current account's ECDSA-disabled delegation
-  when the top-level frame ends successfully (Bogota and later, see :ref:`setselfdelegate`)
+  when the top-level frame ends successfully (``EVM >= Bogota``, experimental, see :ref:`setselfdelegate`)
 
 .. index:: type;name, type;creationCode, type;runtimeCode, type;interfaceId, type;min, type;max
 

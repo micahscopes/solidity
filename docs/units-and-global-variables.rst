@@ -543,8 +543,8 @@ Furthermore, all functions of the current contract are callable directly includi
 
 ``setselfdelegate(address delegate) returns (bool)``
     Sets the delegate of the current account to ``delegate`` and makes the delegation ECDSA-disabled
-    (`EIP-7851 <https://eips.ethereum.org/EIPS/eip-7851>`_, Bogota and later, experimental, opcode ``0xa7``,
-    9,500 gas for every attempt). Earlier EVM versions leave the name available to user code.
+    (`EIP-7851 <https://eips.ethereum.org/EIPS/eip-7851>`_, Bogota and later, experimental,
+    provisional opcode ``0xa7``, 9,500 gas for every attempt). Earlier EVM versions leave the name available to user code.
 
     The instruction acts on the account that executes it and reads the raw code that is stored for that account,
     not the code it runs. It halts the EVM exceptionally, using up the gas of the call, in a static call and unless that raw code is

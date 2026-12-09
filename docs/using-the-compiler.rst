@@ -191,7 +191,8 @@ Note that the compiler introduces a new option only for forks that actually chan
 - ``bogota`` (**experimental**)
    - The frame transaction opcodes ``approve``, ``txparam``, ``framedataload``, ``framedatacopy``,
      ``frameparam`` and ``hasclaim`` are available in inline assembly (see
-     `EIP-8141 <https://eips.ethereum.org/EIPS/eip-8141>`_). Solidity exposes them as members of ``tx``.
+     `EIP-8141 <https://eips.ethereum.org/EIPS/eip-8141>`_). Solidity exposes them as
+     :ref:`members of tx <frame-transactions>`.
    - ``setselfdelegate`` is available in inline assembly and as a
      :ref:`Solidity global function <setselfdelegate>` (see
      `EIP-7851 <https://eips.ethereum.org/EIPS/eip-7851>`_).
