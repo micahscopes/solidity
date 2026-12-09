@@ -32,6 +32,7 @@
 #include <libsmtutil/SolverInterface.h>
 
 #include <liblangutil/ErrorReporter.h>
+#include <liblangutil/EVMVersion.h>
 #include <liblangutil/UniqueErrorReporter.h>
 
 namespace solidity::langutil

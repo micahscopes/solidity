@@ -23,6 +23,8 @@
 
 #include <libsmtutil/SolverInterface.h>
 
+#include <liblangutil/EVMVersion.h>
+
 #include <map>
 
 namespace solidity::frontend::smt

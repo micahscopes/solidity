@@ -24,6 +24,8 @@
 #include <libsmtutil/Sorts.h>
 #include <libsmtutil/SolverInterface.h>
 
+#include <liblangutil/EVMVersion.h>
+
 namespace solidity::frontend::smt
 {
 
@@ -151,7 +153,10 @@ public:
 	smtutil::Expression tx() const { return m_tx.value(); }
 	smtutil::Expression tx(unsigned _idx) const { return m_tx.value(_idx); }
 	smtutil::SortPointer const& txSort() const { return m_tx.sort(); }
-	auto const& txMemberTypes() const { return m_txMemberTypes; }
+	std::map<std::string, frontend::Type const*> const& txMemberTypes() const
+	{
+		return m_txMemberTypes;
+	}
 	void newTx() { m_tx.newVar(); }
 	smtutil::Expression txMember(std::string const& _member) const;
 	smtutil::Expression txFunctionConstraints(FunctionDefinition const& _function) const;

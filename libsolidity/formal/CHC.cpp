@@ -614,14 +614,14 @@ void CHC::endVisit(FunctionCall const& _funCall)
 		if (m_currentFunction && !m_currentFunction->isConstructor())
 		{
 			solAssert(m_errorDest, "");
-			auto previousError = errorFlag().currentValue();
-			auto previousState = state().state();
+			auto const previousError = errorFlag().currentValue();
+			auto const previousState = state().state();
 			// Payment approval can change balances. The fee accounting is abstracted.
 			state().newBalances();
-			auto validBalance = smt::symbolicUnknownConstraints(
+			auto const validBalance = smt::symbolicUnknownConstraints(
 				state().balance(), TypeProvider::uint256()
 			);
-			auto approval = errorFlag().increaseIndex() == approvalExit;
+			auto const approval = errorFlag().increaseIndex() == approvalExit;
 			connectBlocks(
 				m_currentBlock,
 				predicate(*m_errorDest),
@@ -933,8 +933,8 @@ void CHC::internalFunctionCall(
 	m_context.addAssertion(predicate(_funDef, m_currentContract, _boundArgumentCall, _funType, _arguments, _contractAddressValue));
 
 	solAssert(m_errorDest, "");
-	auto outcome = errorFlag().currentValue();
-	auto exitsCall = state().evmVersion().hasFrameTransactions() ? outcome != 0 : outcome > 0;
+	auto const outcome = errorFlag().currentValue();
+	auto const exitsCall = state().evmVersion().hasFrameTransactions() ? outcome != 0 : outcome > 0;
 	connectBlocks(
 		m_currentBlock,
 		predicate(*m_errorDest),
@@ -1176,14 +1176,14 @@ void CHC::externalFunctionCallToTrustedCode(FunctionCall const& _funCall)
 	);
 	if (state().evmVersion().hasFrameTransactions())
 	{
-		auto outcome = errorFlag().currentValue();
+		auto const outcome = errorFlag().currentValue();
 		m_context.addAssertion(outcome == 0 || outcome == approvalExit);
 		m_context.addAssertion(errorFlag().increaseIndex() == 0);
 		// Approval can return an arbitrary payload instead of ABI-encoded Solidity return values.
 		for (auto const& var: function->returnParameters())
 		{
 			auto const& symbolic = m_context.variable(*var);
-			auto previousValue = symbolic->currentValue();
+			auto const previousValue = symbolic->currentValue();
 			m_context.addAssertion(smtutil::Expression::implies(
 				outcome == 0, symbolic->increaseIndex() == previousValue
 			));
@@ -1634,7 +1634,7 @@ void CHC::defineExternalFunctionInterface(FunctionDefinition const& _function, C
 	m_context.addAssertion(summaryCall(_function));
 	if (state().evmVersion().hasFrameTransactions())
 	{
-		auto outcome = errorFlag().currentValue();
+		auto const outcome = errorFlag().currentValue();
 		auto const remainingError = smtutil::Expression::ite(outcome == approvalExit, 0, outcome);
 		m_context.addAssertion(errorFlag().increaseIndex() == remainingError);
 	}

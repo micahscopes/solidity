@@ -18,9 +18,10 @@
 
 #pragma once
 
-#include <libsolidity/formal/SymbolicVariables.h>
-#include <liblangutil/EVMVersion.h>
 #include <libsolidity/ast/Types.h>
+#include <libsolidity/formal/SymbolicVariables.h>
+
+#include <liblangutil/EVMVersion.h>
 
 namespace solidity::frontend::smt
 {
