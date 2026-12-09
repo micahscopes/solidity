@@ -12,6 +12,7 @@ contract C {
             pop(txtrace(1, 0))
             eventdatacopy(0, 0, 0, 32)
             pop(setcodefrom(1))
+            pop(setselfdelegate(1))
         }
     }
 }

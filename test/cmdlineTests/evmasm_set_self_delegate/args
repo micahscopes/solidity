@@ -1,0 +1,1 @@
+--experimental --evm-version bogota --no-cbor-metadata --optimize --asm --debug-info none

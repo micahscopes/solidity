@@ -1,0 +1,6 @@
+{
+    function setselfdelegate() {}
+}
+// ====
+// EVMVersion: >=@future
+// ----

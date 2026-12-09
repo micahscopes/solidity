@@ -4,5 +4,5 @@
     sstore(0, add(count, mload(0)))
 }
 // ====
-// EVMVersion: >=bogota
+// EVMVersion: >=@future
 // ----

@@ -82,6 +82,15 @@ BOOST_AUTO_TEST_CASE(disassembly_difficulty_prevrandao)
 		);
 }
 
+BOOST_AUTO_TEST_CASE(disassembly_opcode_0xa7)
+{
+	// Opcode 0xa7 is SETSELFDELEGATE (EIP-7851) in Bogota, SETCODEFROM (EIP-8298) in @future and no instruction before.
+	BOOST_CHECK_EQUAL(disassemble(util::fromHex("a7"), EVMVersion::osaka()), "0xA7 ");
+	BOOST_CHECK_EQUAL(disassemble(util::fromHex("a7"), EVMVersion::amsterdam()), "0xA7 ");
+	BOOST_CHECK_EQUAL(disassemble(util::fromHex("a7"), EVMVersion::bogota()), "SETSELFDELEGATE ");
+	BOOST_CHECK_EQUAL(disassemble(util::fromHex("a7"), EVMVersion::future()), "SETCODEFROM ");
+}
+
 BOOST_AUTO_TEST_CASE(disassembly_truncated_push_immediate)
 {
 	// Missing immediate bytes at the end of the code are read as zeros.

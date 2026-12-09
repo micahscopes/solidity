@@ -1,1 +1,1 @@
---experimental --evm-version bogota --no-cbor-metadata --via-ir --optimize --ir-optimized --debug-info none
+--experimental --evm-version @future --no-cbor-metadata --via-ir --optimize --ir-optimized --debug-info none

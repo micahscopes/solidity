@@ -1,0 +1,6 @@
+{
+    ".code": [
+        {"name": "PUSH", "value": "1"},
+        {"name": "SETSELFDELEGATE"}
+    ]
+}

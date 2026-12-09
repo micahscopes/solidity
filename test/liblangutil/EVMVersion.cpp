@@ -56,9 +56,11 @@ BOOST_AUTO_TEST_CASE(has_opcode)
 		{Instruction::FRAMEDATACOPY, EVMVersion::bogota()},
 		{Instruction::FRAMEPARAM, EVMVersion::bogota()},
 		{Instruction::HASCLAIM, EVMVersion::bogota()},
-		{Instruction::TXTRACE, EVMVersion::bogota()},
-		{Instruction::EVENTDATACOPY, EVMVersion::bogota()},
-		{Instruction::SETCODEFROM, EVMVersion::bogota()},
+		// The proposals of EIP-7906 are not part of hegota-devnet-0 and only exist in @future.
+		{Instruction::TXTRACE, EVMVersion::future()},
+		{Instruction::EVENTDATACOPY, EVMVersion::future()},
+		// Opcode 0xa7 is SETSELFDELEGATE in Bogota and SETCODEFROM in @future (the same enumerator).
+		{Instruction::SETSELFDELEGATE, EVMVersion::bogota()},
 	};
 
 	for (EVMVersion const& version: EVMVersion::allVersions())
@@ -71,6 +73,33 @@ BOOST_AUTO_TEST_CASE(has_opcode)
 				name << " on " << version.name() << ": expected " << (expected ? "available" : "unavailable")
 			);
 		}
+}
+
+BOOST_AUTO_TEST_CASE(opcode_0xa7_depends_on_the_version)
+{
+	// The opcode has two meanings that never coexist in one version. The instruction has one enumerator, so the version
+	// decides its name, its gas and whether it exists.
+	std::map<EVMVersion, std::string> const names{
+		{EVMVersion::bogota(), "SETSELFDELEGATE"},
+		{EVMVersion::future(), "SETCODEFROM"},
+	};
+	BOOST_CHECK(Instruction::SETSELFDELEGATE == Instruction::SETCODEFROM);
+	BOOST_CHECK_EQUAL(static_cast<uint8_t>(Instruction::SETSELFDELEGATE), 0xa7);
+	for (EVMVersion const& version: EVMVersion::allVersions())
+	{
+		auto const it = names.find(version);
+		BOOST_CHECK_EQUAL(version.hasSelfDelegate(), version == EVMVersion::bogota());
+		BOOST_CHECK_EQUAL(version.hasSetCodeFrom(), version == EVMVersion::future());
+		BOOST_CHECK_EQUAL(version.hasOpcode(Instruction::SETSELFDELEGATE), it != names.end());
+		if (it != names.end())
+			BOOST_CHECK_EQUAL(instructionInfo(Instruction::SETSELFDELEGATE, version).name, it->second);
+	}
+
+	// The proposals of EIP-8141 stay in Bogota, the trace of EIP-7906 and SETCODEFROM are only in @future.
+	BOOST_CHECK(EVMVersion::bogota().hasFrameTransactions());
+	BOOST_CHECK(EVMVersion::future().hasFrameTransactions());
+	BOOST_CHECK(!EVMVersion::bogota().hasTransactionTrace());
+	BOOST_CHECK(EVMVersion::future().hasTransactionTrace());
 }
 
 BOOST_AUTO_TEST_SUITE_END()

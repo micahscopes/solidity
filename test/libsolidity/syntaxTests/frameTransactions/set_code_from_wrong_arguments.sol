@@ -9,7 +9,7 @@ contract C {
     }
 }
 // ====
-// EVMVersion: >=bogota
+// EVMVersion: >=@future
 // ----
 // TypeError 6160: (75-88): Wrong argument count for function call: 0 arguments given but expected 1.
 // TypeError 6160: (98-125): Wrong argument count for function call: 2 arguments given but expected 1.

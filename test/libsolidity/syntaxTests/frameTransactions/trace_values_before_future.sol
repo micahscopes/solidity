@@ -10,7 +10,7 @@ contract C {
     }
 }
 // ====
-// EVMVersion: <bogota
+// EVMVersion: <@future
 // ----
 // TypeError 5214: (52-69): "balancechanges" is not supported by the VM version.
 // TypeError 5214: (79-93): "slotchanges" is not supported by the VM version.

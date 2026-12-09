@@ -5,7 +5,8 @@ contract C {
             let txparam := 2
             function hasclaim() -> r { r := 3 }
             function txtrace() -> r { r := 4 }
-            ret := add(add(approve, txparam), add(hasclaim(), txtrace()))
+            function setselfdelegate() -> s { s := 5 }
+            ret := add(add(approve, txparam), add(hasclaim(), add(txtrace(), setselfdelegate())))
         }
     }
 }

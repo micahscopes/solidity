@@ -440,7 +440,7 @@ u256 EVMInstructionInterpreter::eval(
 	case Instruction::HASCLAIM:
 	case Instruction::TXTRACE:
 		return 0;
-	case Instruction::SETCODEFROM:
+	case Instruction::SETSELFDELEGATE: // also SETCODEFROM
 		logTrace(_instruction, arg);
 		return 0;
 	case Instruction::FRAMEDATACOPY:

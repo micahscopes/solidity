@@ -10,7 +10,7 @@ contract C {
     }
 }
 // ====
-// EVMVersion: <bogota
+// EVMVersion: <@future
 // ----
 // TypeError 5214: (61-78): "balanceaddress" is not supported by the VM version.
 // TypeError 5214: (91-101): "slotkey" is not supported by the VM version.

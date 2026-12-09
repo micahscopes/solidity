@@ -11,5 +11,5 @@ contract C {
     }
 }
 // ====
-// EVMVersion: >=bogota
+// EVMVersion: >=@future
 // ----

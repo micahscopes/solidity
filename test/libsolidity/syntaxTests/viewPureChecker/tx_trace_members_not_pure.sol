@@ -10,7 +10,7 @@ contract C {
     }
 }
 // ====
-// EVMVersion: >=bogota
+// EVMVersion: >=@future
 // ----
 // TypeError 2527: (82-95): Function declared as pure, but this expression (potentially) reads from the environment or state and thus requires "view".
 // TypeError 2527: (182-192): Function declared as pure, but this expression (potentially) reads from the environment or state and thus requires "view".

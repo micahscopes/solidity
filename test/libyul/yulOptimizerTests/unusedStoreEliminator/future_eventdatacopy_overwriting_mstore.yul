@@ -9,7 +9,7 @@
     return(0, 0x20)
 }
 // ====
-// EVMVersion: >=bogota
+// EVMVersion: >=@future
 // ----
 // step: unusedStoreEliminator
 //
