@@ -54,8 +54,8 @@ bool EVMVersion::hasOpcode(Instruction _opcode) const
 	case Instruction::TXTRACE:
 	case Instruction::EVENTDATACOPY:
 		return hasTransactionTrace();
-	case Instruction::SETCODEFROM:
-		return hasSetCodeFrom();
+	case Instruction::SETSELFDELEGATE: // also SETCODEFROM
+		return hasSelfDelegate() || hasSetCodeFrom();
 	case Instruction::PUSH0:
 		return hasPush0();
 	case Instruction::MCOPY:

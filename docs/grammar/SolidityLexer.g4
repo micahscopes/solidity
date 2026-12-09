@@ -310,7 +310,7 @@ YulEVMBuiltin:
 	| 'blockhash' | 'blobhash' | 'coinbase' | 'timestamp' | 'number' | 'difficulty'
 	| 'prevrandao' | 'gaslimit' | 'basefee' | 'blobbasefee' | 'slotnum' | 'approve' | 'txparam'
 	| 'framedataload' | 'framedatacopy' | 'frameparam' | 'hasclaim' | 'txtrace' | 'eventdatacopy'
-	| 'setcodefrom';
+	| 'setcodefrom' | 'setselfdelegate';
 
 YulLBrace: '{' -> pushMode(YulMode);
 YulRBrace: '}' -> popMode;

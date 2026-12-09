@@ -211,9 +211,9 @@ def examine_id_coverage(top_dir, source_id_to_file_names, new_ids_only=False):
                 # becomes the default EVM version.
         "8777", # AsmAnalysis: instructions of EIP-8141 only available for Bogota-compatible VMs. Only reachable once
                 # Bogota becomes the default EVM version.
-        "4473", # AsmAnalysis: TXTRACE and EVENTDATACOPY only available for Bogota-compatible VMs. Only reachable once
-                # Bogota becomes the default EVM version.
-        "8742", # AsmAnalysis: SETCODEFROM only available for Bogota-compatible VMs. Only reachable once Bogota
+        "4473", # AsmAnalysis: TXTRACE and EVENTDATACOPY only available for @future-compatible VMs. Only reachable once
+                # @future becomes the default EVM version.
+        "3911", # AsmAnalysis: SETSELFDELEGATE only available for Bogota-compatible VMs. Only reachable once Bogota
                 # becomes the default EVM version.
     }
     assert len(test_ids & white_ids) == 0, "The sets are not supposed to intersect"

@@ -148,6 +148,7 @@ struct EVMBuiltins
 	static auto constexpr LOG2 = PatternGenerator<Instruction::LOG2>{};
 	static auto constexpr LOG3 = PatternGenerator<Instruction::LOG3>{};
 	static auto constexpr LOG4 = PatternGenerator<Instruction::LOG4>{};
+	static auto constexpr SETSELFDELEGATE = PatternGenerator<Instruction::SETSELFDELEGATE>{};
 	static auto constexpr SETCODEFROM = PatternGenerator<Instruction::SETCODEFROM>{};
 	static auto constexpr APPROVE = PatternGenerator<Instruction::APPROVE>{};
 	static auto constexpr TXPARAM = PatternGenerator<Instruction::TXPARAM>{};

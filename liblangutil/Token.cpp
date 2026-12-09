@@ -188,6 +188,7 @@ bool isFutureYulReservedIdentifier(std::string_view const _literal)
 		_literal == "memoryguard" ||
 		_literal == "prevrandao" ||
 		_literal == "setcodefrom" ||
+		_literal == "setselfdelegate" ||
 		_literal == "slotnum" ||
 		_literal == "swapn" ||
 		_literal == "tload" ||

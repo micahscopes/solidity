@@ -131,10 +131,14 @@ public:
 	bool hasSlotNum() const { return *this >= amsterdam(); }
 	/// EIP-8141: APPROVE, TXPARAM, FRAMEDATALOAD, FRAMEDATACOPY, FRAMEPARAM and HASCLAIM.
 	bool hasFrameTransactions() const { return *this >= bogota(); }
-	/// EIP-7906: TXTRACE and EVENTDATACOPY.
-	bool hasTransactionTrace() const { return *this >= bogota(); }
-	/// EIP-8298: SETCODEFROM.
-	bool hasSetCodeFrom() const { return *this >= bogota(); }
+	/// EIP-7906: TXTRACE and EVENTDATACOPY. The proposal is not part of the scope of hegota-devnet-0, so it is only
+	/// available in @future.
+	bool hasTransactionTrace() const { return *this >= future(); }
+	/// EIP-7851: SETSELFDELEGATE, opcode 0xa7 in the scope of hegota-devnet-0.
+	/// The opcode is SETCODEFROM of EIP-8298 in @future, which the devnet left out, so the two never coexist.
+	bool hasSelfDelegate() const { return *this >= bogota() && *this < future(); }
+	/// EIP-8298: SETCODEFROM, opcode 0xa7 in @future (see hasSelfDelegate()).
+	bool hasSetCodeFrom() const { return *this >= future(); }
 	constexpr size_t reachableStackDepth() const { return 16; }
 
 	bool hasOpcode(evmasm::Instruction _opcode) const;

@@ -378,7 +378,7 @@ bool SemanticInformation::isDeterministic(AssemblyItem const& _item)
 	case Instruction::RETURNDATACOPY: // depends on previous calls
 	case Instruction::RETURNDATASIZE:
 	// The following depend on the transaction, the current frame or the outcome of earlier frames and calls.
-	case Instruction::SETCODEFROM:
+	case Instruction::SETSELFDELEGATE: // and SETCODEFROM, which has the same opcode
 	case Instruction::APPROVE:
 	case Instruction::TXPARAM:
 	case Instruction::FRAMEDATALOAD:
@@ -549,7 +549,7 @@ SemanticInformation::Effect SemanticInformation::otherState(Instruction _instruc
 	case Instruction::CREATE:
 	case Instruction::CREATE2:
 	case Instruction::SELFDESTRUCT:
-	case Instruction::SETCODEFROM: // records a pending code hash, written when the frame ends
+	case Instruction::SETSELFDELEGATE: // records a pending code (EIP-7851) or code hash (SETCODEFROM, EIP-8298), written when the frame ends
 	case Instruction::APPROVE: // changes the approval context of the transaction
 	case Instruction::STATICCALL: // because it can affect returndatasize
 		// Strictly speaking, log0, .., log4 writes to the state, but the EVM cannot read it, so they
@@ -641,7 +641,7 @@ bool SemanticInformation::invalidInViewFunctions(Instruction _instruction)
 	case Instruction::DELEGATECALL:
 	case Instruction::CREATE2:
 	case Instruction::SELFDESTRUCT:
-	case Instruction::SETCODEFROM:
+	case Instruction::SETSELFDELEGATE: // and SETCODEFROM, which has the same opcode
 	case Instruction::APPROVE:
 		return true;
 	default:

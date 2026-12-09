@@ -140,9 +140,10 @@ GasMeter::GasConsumption GasMeter::estimateMax(AssemblyItem const& _item, bool _
 			gas += memoryGas(-1, -3);
 			gas += wordGas(GasCosts::copyGas, m_state->relativeStackElement(-3));
 			break;
-		case Instruction::SETCODEFROM:
-			// The cost depends on whether the source is warm, valid and has a different code hash.
-			gas = GasCosts::setCodeFromMaxGas;
+		case Instruction::SETSELFDELEGATE: // 0xa7, which is SETCODEFROM in @future
+			// SETSELFDELEGATE costs a fixed amount. The cost of SETCODEFROM depends on whether the source is warm,
+			// valid and has a different code hash.
+			gas = m_evmVersion.hasSetCodeFrom() ? GasCosts::setCodeFromMaxGas : GasCosts::setSelfDelegateGas;
 			break;
 		case Instruction::LOG0:
 		case Instruction::LOG1:

@@ -255,6 +255,12 @@ EVMBuiltins::EVMBuiltins()
 		// difficulty was replaced by prevrandao after london
 		if (opcode == evmasm::Instruction::PREVRANDAO && name == "DIFFICULTY")
 			m_scopesAndFunctions.emplace_back(instruction, instructionBuiltin(opcode, langutil::EVMVersion::london()));
+		// 0xa7 is setcodefrom in @future and setselfdelegate in the other versions that have it
+		else if (opcode == evmasm::Instruction::SETSELFDELEGATE)
+			m_scopesAndFunctions.emplace_back(
+				instruction,
+				instructionBuiltin(opcode, name == "SETCODEFROM" ? langutil::EVMVersion::future() : langutil::EVMVersion::bogota())
+			);
 		else
 			m_scopesAndFunctions.emplace_back(instruction, instructionBuiltin(opcode, langutil::EVMVersion::current()));
 	}

@@ -170,6 +170,7 @@ std::map<std::string, Instruction, std::less<>> const solidity::evmasm::c_instru
 	{ "LOG2", Instruction::LOG2 },
 	{ "LOG3", Instruction::LOG3 },
 	{ "LOG4", Instruction::LOG4 },
+	{ "SETSELFDELEGATE", Instruction::SETSELFDELEGATE },
 	{ "SETCODEFROM", Instruction::SETCODEFROM },
 	{ "APPROVE", Instruction::APPROVE },
 	{ "TXPARAM", Instruction::TXPARAM },
@@ -335,7 +336,8 @@ static std::map<Instruction, InstructionInfo> const c_instructionInfo =
 	{Instruction::LOG2,           {"LOG2",            0,  4,   0,  true,       Tier::Special}},
 	{Instruction::LOG3,           {"LOG3",            0,  5,   0,  true,       Tier::Special}},
 	{Instruction::LOG4,           {"LOG4",            0,  6,   0,  true,       Tier::Special}},
-	{Instruction::SETCODEFROM,    {"SETCODEFROM",     0,  1,   1,  true,       Tier::Special}},
+	// The name depends on the EVM version, see instructionInfo(). Both instructions take one word and push one.
+	{Instruction::SETSELFDELEGATE, {"SETSELFDELEGATE", 0,  1,   1,  true,       Tier::Special}},
 	{Instruction::APPROVE,        {"APPROVE",         0,  3,   0,  true,       Tier::Zero}},
 	{Instruction::TXPARAM,        {"TXPARAM",         0,  1,   1,  true,       Tier::Base}},
 	{Instruction::FRAMEDATALOAD,  {"FRAMEDATALOAD",   0,  2,   1,  true,       Tier::VeryLow}},
@@ -362,6 +364,9 @@ InstructionInfo solidity::evmasm::instructionInfo(Instruction _inst, langutil::E
 	{
 		if (_inst == Instruction::PREVRANDAO && _evmVersion < langutil::EVMVersion::paris())
 			return InstructionInfo({ "DIFFICULTY", 0, 0, 1, false, Tier::Base });
+		// 0xa7 is SETCODEFROM of EIP-8298 only in @future, otherwise (also where it does not exist) SETSELFDELEGATE of EIP-7851.
+		if (_inst == Instruction::SETSELFDELEGATE && _evmVersion.hasSetCodeFrom())
+			return InstructionInfo({ "SETCODEFROM", 0, 1, 1, true, Tier::Special });
 		return c_instructionInfo.at(_inst);
 	}
 	catch (...)

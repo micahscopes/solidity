@@ -3219,6 +3219,7 @@ std::string FunctionType::richIdentifier() const
 	case Kind::TxApprove: id += "txapprove"; break;
 	case Kind::TxTrace: id += "txtrace"; break;
 	case Kind::TxEventData: id += "txeventdata"; break;
+	case Kind::SetSelfDelegate: id += "setselfdelegate"; break;
 	case Kind::SetCodeFrom: id += "setcodefrom"; break;
 	case Kind::MetaType: id += "metatype"; break;
 	case Kind::ERC7201: id += "erc7201"; break;

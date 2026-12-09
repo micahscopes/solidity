@@ -1191,6 +1191,12 @@ bool ExpressionCompiler::visit(FunctionCall const& _functionCall)
 			m_context << Instruction::SWAP2 << Instruction::POP << Instruction::POP;
 			break;
 		}
+		case FunctionType::Kind::SetSelfDelegate:
+		{
+			acceptAndConvert(*arguments[0], *function.parameterTypes()[0], true);
+			m_context << Instruction::SETSELFDELEGATE;
+			break;
+		}
 		case FunctionType::Kind::SetCodeFrom:
 		{
 			acceptAndConvert(*arguments[0], *function.parameterTypes()[0], true);

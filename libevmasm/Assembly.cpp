@@ -243,6 +243,15 @@ AssemblyItem Assembly::createAssemblyItemFromJSON(Json const& _json, std::vector
 
 	if (c_instructions.count(name))
 	{
+		// Opcode 0xa7 has a different name and meaning in each EVM version that has it, so a name is only valid in the
+		// version that has this instruction under it.
+		if (c_instructions.at(name) == Instruction::SETSELFDELEGATE)
+			solRequire(
+				m_evmVersion.hasOpcode(Instruction::SETSELFDELEGATE) &&
+				instructionInfo(Instruction::SETSELFDELEGATE, m_evmVersion).name == name,
+				AssemblyImportException,
+				"Instruction '" + name + "' is not available in EVM version '" + m_evmVersion.name() + "'."
+			);
 		AssemblyItem item{c_instructions.at(name), langutil::DebugData::create(location)};
 		if (!jumpType.empty())
 		{

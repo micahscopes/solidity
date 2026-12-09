@@ -185,7 +185,12 @@ enum class Instruction: uint8_t
 	LOG3,                     ///< Makes a log entry; 3 topics.
 	LOG4,                     ///< Makes a log entry; 4 topics.
 
-	SETCODEFROM = 0xa7,       ///< set the code hash of the current account to that of another account (EIP-8298)
+	// Opcode 0xa7 has two meanings that never coexist in one EVM version, like 0x44 (DIFFICULTY and PREVRANDAO) but with
+	// different semantics: SETSELFDELEGATE of EIP-7851 in Bogota and SETCODEFROM of EIP-8298 in @future. Both names
+	// denote the same enumerator, since an Instruction is the byte it is encoded as. The name, the gas and the existence
+	// of the instruction are decided by the EVM version, see instructionInfo(), GasMeter and EVMVersion::hasOpcode().
+	SETSELFDELEGATE = 0xa7,   ///< make the delegation of the current account ECDSA-disabled and set its delegate (EIP-7851, Bogota only)
+	SETCODEFROM = SETSELFDELEGATE, ///< set the code hash of the current account to that of another account (EIP-8298, @future only)
 	APPROVE = 0xaa,           ///< approve execution and/or payment of a frame transaction and end the call frame like RETURN (EIP-8141)
 	TXPARAM = 0xb0,           ///< get a transaction-scoped parameter of a frame transaction (EIP-8141)
 	FRAMEDATALOAD,            ///< load a word of the data of a frame (EIP-8141)

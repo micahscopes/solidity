@@ -66,7 +66,8 @@ int magicVariableToID(std::string const& _name)
 		{"this", -28},
 		{"blobhash", -29},
 		{"erc7201", -30},
-		{"setcodefrom", -31}
+		{"setcodefrom", -31},
+		{"setselfdelegate", -32}
 	};
 
 	if (auto id = magicVariables.find(_name); id != magicVariables.end())
@@ -124,6 +125,11 @@ inline std::vector<std::shared_ptr<MagicVariableDeclaration const>> constructMag
 	if (_evmVersion.hasSetCodeFrom())
 		magicVariableDeclarations.push_back(
 			magicVarDecl("setcodefrom", TypeProvider::function(strings{"address"}, strings{"bool"}, FunctionType::Kind::SetCodeFrom, StateMutability::NonPayable))
+		);
+
+	if (_evmVersion.hasSelfDelegate())
+		magicVariableDeclarations.push_back(
+			magicVarDecl("setselfdelegate", TypeProvider::function(strings{"address"}, strings{"bool"}, FunctionType::Kind::SetSelfDelegate, StateMutability::NonPayable))
 		);
 
 	return magicVariableDeclarations;

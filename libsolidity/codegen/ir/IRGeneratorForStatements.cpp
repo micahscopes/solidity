@@ -1565,6 +1565,7 @@ void IRGeneratorForStatements::endVisit(FunctionCall const& _functionCall)
 	case FunctionType::Kind::Selfdestruct:
 	case FunctionType::Kind::BlockHash:
 	case FunctionType::Kind::BlobHash:
+	case FunctionType::Kind::SetSelfDelegate:
 	case FunctionType::Kind::SetCodeFrom:
 	{
 		static std::map<FunctionType::Kind, std::string> functions = {
@@ -1572,6 +1573,7 @@ void IRGeneratorForStatements::endVisit(FunctionCall const& _functionCall)
 			{FunctionType::Kind::Selfdestruct, "selfdestruct"},
 			{FunctionType::Kind::BlockHash, "blockhash"},
 			{FunctionType::Kind::BlobHash, "blobhash"},
+			{FunctionType::Kind::SetSelfDelegate, "setselfdelegate"},
 			{FunctionType::Kind::SetCodeFrom, "setcodefrom"},
 		};
 		solAssert(functions.find(functionType->kind()) != functions.end());

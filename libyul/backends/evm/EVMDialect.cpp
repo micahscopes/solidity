@@ -140,8 +140,9 @@ std::set<std::string, std::less<>> createReservedIdentifiers(langutil::EVMVersio
 	};
 
 	// We allow creating functions or identifiers in Yul with the names of the instructions of the
-	// frame transaction proposals (EIP-8141, EIP-7906 and EIP-8298) for VMs before bogota.
-	auto bogotaException = [&](evmasm::Instruction _instr) -> bool
+	// frame transaction proposals (EIP-8141, EIP-7906), SETSELFDELEGATE (EIP-7851) and SETCODEFROM (EIP-8298)
+	// for VMs that do not have them.
+	auto bogotaException = [&](evmasm::Instruction _instr, std::string const& _instrName) -> bool
 	{
 		switch (_instr)
 		{
@@ -155,8 +156,9 @@ std::set<std::string, std::less<>> createReservedIdentifiers(langutil::EVMVersio
 		case evmasm::Instruction::TXTRACE:
 		case evmasm::Instruction::EVENTDATACOPY:
 			return !_evmVersion.hasTransactionTrace();
-		case evmasm::Instruction::SETCODEFROM:
-			return !_evmVersion.hasSetCodeFrom();
+		case evmasm::Instruction::SETSELFDELEGATE:
+			// The names of opcode 0xa7 exist in different versions.
+			return _instrName == "setcodefrom" ? !_evmVersion.hasSetCodeFrom() : !_evmVersion.hasSelfDelegate();
 		default:
 			return false;
 		}
@@ -175,7 +177,7 @@ std::set<std::string, std::less<>> createReservedIdentifiers(langutil::EVMVersio
 			!transientStorageException(instr.second) &&
 			!clzException(instr.second) &&
 			!slotNumException(instr.second) &&
-			!bogotaException(instr.second)
+			!bogotaException(instr.second, name)
 		)
 			reserved.emplace(name);
 	}
@@ -215,13 +217,23 @@ std::vector<BuiltinFunctionForEVM const*> createDialectBuiltins(
 					return (_instrName == "prevrandao" && _evmVersion < langutil::EVMVersion::paris()) || (_instrName == "difficulty" && _evmVersion >= langutil::EVMVersion::paris());
 				};
 
+				// Opcode 0xa7 is setselfdelegate in Bogota and setcodefrom in @future. The other builtins of the
+				// frame transaction proposals depend on the instruction alone.
+				auto selfDelegateException = [&](std::string_view const _instrName) -> bool
+				{
+					return
+						(_instrName == "setcodefrom" && !_evmVersion.hasSetCodeFrom()) ||
+						(_instrName == "setselfdelegate" && !_evmVersion.hasSelfDelegate());
+				};
+
 				yulAssert(builtin.instruction);
 				auto const& _opcode = *builtin.instruction;
 				builtinShouldBeAdded =
 					!isLowLevelControlFlowInstruction(_opcode) &&
 					!isLowLevelStackManipulationInstruction(_opcode) &&
 					_evmVersion.hasOpcode(_opcode) &&
-					!prevRandaoException(builtin.name);
+					!prevRandaoException(builtin.name) &&
+					!selfDelegateException(builtin.name);
 			}
 		}
 

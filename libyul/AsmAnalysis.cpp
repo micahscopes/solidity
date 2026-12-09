@@ -749,9 +749,10 @@ bool AsmAnalyzer::validateInstructions(evmasm::Instruction _instr, SourceLocatio
 		(_instr == evmasm::Instruction::TXTRACE || _instr == evmasm::Instruction::EVENTDATACOPY) &&
 		!m_evmVersion.hasTransactionTrace()
 	)
-		errorForVM(4473_error, "only available for Bogota-compatible");
-	else if (_instr == evmasm::Instruction::SETCODEFROM && !m_evmVersion.hasSetCodeFrom())
-		errorForVM(8742_error, "only available for Bogota-compatible");
+		errorForVM(4473_error, "only available for @future-compatible");
+	// Opcode 0xa7 is SETSELFDELEGATE where the default EVM version has it, and SETCODEFROM in @future.
+	else if (_instr == evmasm::Instruction::SETSELFDELEGATE && !m_evmVersion.hasSelfDelegate())
+		errorForVM(3911_error, "only available for Bogota-compatible");
 	else if (_instr == evmasm::Instruction::BLOBHASH && !m_evmVersion.hasBlobHash())
 		errorForVM(8314_error, "only available for Cancun-compatible");
 	else if (_instr == evmasm::Instruction::MCOPY && !m_evmVersion.hasMcopy())
@@ -775,7 +776,12 @@ bool AsmAnalyzer::validateInstructions(evmasm::Instruction _instr, SourceLocatio
 
 	// Sanity check
 	// PC is not available in strict assembly but it is always valid opcode in legacy evm.
-	solAssert(_instr == evmasm::Instruction::PC || !m_evmVersion.hasOpcode(_instr));
+	// Opcode 0xa7 also exists in @future, as a different instruction.
+	solAssert(
+		_instr == evmasm::Instruction::PC ||
+		_instr == evmasm::Instruction::SETSELFDELEGATE ||
+		!m_evmVersion.hasOpcode(_instr)
+	);
 	return true;
 }
 
