@@ -185,9 +185,9 @@ enum class Instruction: uint8_t
 	LOG3,                     ///< Makes a log entry; 3 topics.
 	LOG4,                     ///< Makes a log entry; 4 topics.
 
-	// Schedule an ECDSA-disabled delegation for the current account (EIP-7851).
+	/// Schedule an ECDSA-disabled delegation for the current account (EIP-7851).
 	SETSELFDELEGATE = 0xa7,
-	// Approve execution and/or payment of a frame transaction and end the call (EIP-8141).
+	/// Approve execution and/or payment of a frame transaction and end the call (EIP-8141).
 	APPROVE = 0xaa,
 	TXPARAM = 0xb0,           ///< get a parameter of a frame transaction (EIP-8141)
 	FRAMEDATALOAD,            ///< load a word of the data of a frame (EIP-8141)
@@ -307,8 +307,8 @@ struct InstructionInfo
 	Tier gasPriceTier;  ///< Tier for gas pricing.
 };
 
-/// Instructions introduced by EIP-8141.
-constexpr bool isFrameTransactionInstruction(Instruction _instruction)
+/// @returns true if the instruction is introduced by EIP-8141.
+constexpr bool isFrameTransactionInstruction(Instruction _instruction) noexcept
 {
 	switch (_instruction)
 	{
@@ -324,8 +324,8 @@ constexpr bool isFrameTransactionInstruction(Instruction _instruction)
 	}
 }
 
-/// Instructions introduced by EIP-7906.
-constexpr bool isTransactionTraceInstruction(Instruction _instruction)
+/// @returns true if the instruction is introduced by EIP-7906.
+constexpr bool isTransactionTraceInstruction(Instruction _instruction) noexcept
 {
 	return _instruction == Instruction::TXTRACE || _instruction == Instruction::EVENTDATACOPY;
 }

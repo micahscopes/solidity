@@ -789,19 +789,18 @@ bool AsmAnalyzer::validateInstructions(FunctionCall const& _functionCall)
 void AsmAnalyzer::warnIfFutureKeywordOrReservedIdentifier(YulName _identifier, langutil::SourceLocation const& _location)
 {
 	std::string_view const name = _identifier.str();
-	std::string message;
 	if (
 		TokenTraits::isFutureYulKeyword(name) ||
 		TokenTraits::isFutureYulReservedIdentifier(name)
 	)
-		message = fmt::format(
-			"\"{}\" will be promoted to Yul {} in the future "
-			"and will not be allowed anymore as an identifier.",
-			name,
-			TokenTraits::isFutureYulKeyword(name) ? "keyword" : "reserved identifier"
+		m_errorReporter.warning(
+			5470_error,
+			_location,
+			fmt::format(
+				"\"{}\" will be promoted to Yul {} in the future "
+				"and will not be allowed anymore as an identifier.",
+				name,
+				TokenTraits::isFutureYulKeyword(name) ? "keyword" : "reserved identifier"
+			)
 		);
-	else
-		return;
-
-	m_errorReporter.warning(5470_error, _location, message);
 }

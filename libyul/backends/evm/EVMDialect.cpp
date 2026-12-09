@@ -139,7 +139,8 @@ std::set<std::string, std::less<>> createReservedIdentifiers(langutil::EVMVersio
 		return _instr == evmasm::Instruction::SLOTNUM && !_evmVersion.hasSlotNum();
 	};
 
-	// Names of frame transaction and delegation instructions stay free on older versions.
+	// Names of frame transaction, transaction trace and delegation instructions stay free on
+	// older versions.
 	auto futureInstructionException = [&](evmasm::Instruction _instruction) -> bool
 	{
 		return
