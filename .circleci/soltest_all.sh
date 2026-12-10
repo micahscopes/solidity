@@ -42,6 +42,7 @@ DEFAULT_EVM_VALUES=(
     cancun
     osaka
     amsterdam
+    bogota
     @future
 )
 
