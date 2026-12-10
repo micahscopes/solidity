@@ -1281,6 +1281,7 @@ public:
 		SetValue, ///< modify the default value transfer for the function call
 		BlockHash, ///< BLOCKHASH
 		BlobHash, ///< BLOBHASH
+		SetSelfDelegate, ///< SETSELFDELEGATE
 		AddMod, ///< ADDMOD
 		MulMod, ///< MULMOD
 		ArrayPush, ///< .push() to a dynamically sized array in storage
