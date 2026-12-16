@@ -92,14 +92,14 @@ public:
 		std::bitset<3> value;
 	};
 
-	EVMBuiltins();
+	explicit EVMBuiltins(bool _variableClaims = false);
 
 	std::vector<std::tuple<Scopes, BuiltinFunctionForEVM>> const& functions() const { return m_scopesAndFunctions; }
 
 	/// Creates a verbatim builtin function. These are not part of the usual builtin functions collection and
 	/// must be cached in the dialect creating them.
 	static BuiltinFunctionForEVM createVerbatimFunction(size_t _arguments, size_t _returnVariables);
-	static SideEffects sideEffectsOfInstruction(evmasm::Instruction _instruction);
+	static SideEffects sideEffectsOfInstruction(evmasm::Instruction _instruction, bool _variableClaims = false);
 
 private:
 	static Scopes constexpr instruction{1 << instructionBit};

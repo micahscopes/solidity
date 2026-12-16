@@ -66,7 +66,7 @@ BuiltinFunctionForEVM instructionBuiltin(evmasm::Instruction const& _instruction
 	f.name = util::toLower(info.name);
 	f.numParameters = static_cast<size_t>(info.args);
 	f.numReturns = static_cast<size_t>(info.ret);
-	f.sideEffects = EVMBuiltins::sideEffectsOfInstruction(_instruction);
+	f.sideEffects = EVMBuiltins::sideEffectsOfInstruction(_instruction, _evmVersion.hasVariableClaims());
 	f.controlFlowSideEffects = ControlFlowSideEffects::fromInstruction(_instruction);
 	f.isMSize = _instruction == evmasm::Instruction::MSIZE;
 	f.literalArguments.clear();
@@ -242,7 +242,7 @@ BuiltinFunctionForEVM loadimmutableBuiltin()
 }
 }
 
-EVMBuiltins::EVMBuiltins()
+EVMBuiltins::EVMBuiltins(bool _variableClaims)
 {
 	for (auto const& [name, opcode]: evmasm::c_instructions)
 	{
@@ -256,8 +256,25 @@ EVMBuiltins::EVMBuiltins()
 		if (opcode == evmasm::Instruction::PREVRANDAO && name == "DIFFICULTY")
 			m_scopesAndFunctions.emplace_back(instruction, instructionBuiltin(opcode, langutil::EVMVersion::london()));
 		else
-			m_scopesAndFunctions.emplace_back(instruction, instructionBuiltin(opcode, langutil::EVMVersion::current()));
+			m_scopesAndFunctions.emplace_back(instruction, instructionBuiltin(
+				opcode,
+				_variableClaims ? langutil::EVMVersion::bogotaVariableClaims() : langutil::EVMVersion::current()
+			));
 	}
+
+	// SETCODEFROM returns a success flag and continues. The assembly optimizer treats
+	// an ordinary 0xa7 operation as a terminating SETSELFDELEGATE, so preserve the
+	// selected stack effect explicitly at the boundary to version-independent assembly.
+	auto codeFrom = instructionBuiltin(
+		evmasm::Instruction::SETSELFDELEGATE,
+		langutil::EVMVersion::fromString("bogota-7851+8298").value()
+	);
+	codeFrom.controlFlowSideEffects = ControlFlowSideEffects{false, true, true};
+	codeFrom.generateCode = [](FunctionCall const&, AbstractAssembly& _assembly, BuiltinContext&)
+	{
+		_assembly.appendVerbatim({0xa7}, 1, 1);
+	};
+	m_scopesAndFunctions.emplace_back(instruction, std::move(codeFrom));
 
 	m_scopesAndFunctions.emplace_back(objectAccess, linkersymbolBuiltin());
 	m_scopesAndFunctions.emplace_back(objectAccess, memoryguardBuiltin());
@@ -306,7 +323,7 @@ BuiltinFunctionForEVM EVMBuiltins::createVerbatimFunction(size_t const _argument
 	return builtinFunction;
 }
 
-SideEffects EVMBuiltins::sideEffectsOfInstruction(evmasm::Instruction _instruction)
+SideEffects EVMBuiltins::sideEffectsOfInstruction(evmasm::Instruction _instruction, bool _variableClaims)
 {
 	auto translate = [](evmasm::SemanticInformation::Effect _e) -> SideEffects::Effect
 	{
@@ -321,7 +338,7 @@ SideEffects EVMBuiltins::sideEffectsOfInstruction(evmasm::Instruction _instructi
 		true, // cannotLoop
 		translate(evmasm::SemanticInformation::otherState(_instruction)),
 		translate(evmasm::SemanticInformation::storage(_instruction)),
-		translate(evmasm::SemanticInformation::memory(_instruction)),
+		translate(evmasm::SemanticInformation::memory(_instruction, _variableClaims)),
 		translate(evmasm::SemanticInformation::transientStorage(_instruction)),
 	};
 }

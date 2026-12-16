@@ -68,7 +68,10 @@ void ExpressionSimplifier::visit(Expression& _expression)
 
 	if (auto* functionCall = std::get_if<FunctionCall>(&_expression))
 		if (std::optional<evmasm::Instruction> instruction = toEVMInstruction(m_dialect, functionCall->functionName))
-			for (auto op: evmasm::SemanticInformation::readWriteOperations(*instruction))
+			for (auto op: evmasm::SemanticInformation::readWriteOperations(
+				*instruction,
+				dynamic_cast<EVMDialect const&>(m_dialect).evmVersion().hasVariableClaims()
+			))
 				if (op.startParameter && op.lengthParameter)
 				{
 					Expression& startArgument = functionCall->arguments.at(*op.startParameter);

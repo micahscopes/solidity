@@ -1624,6 +1624,15 @@ void IRGeneratorForStatements::endVisit(FunctionCall const& _functionCall)
 			")\n";
 		break;
 	}
+	case FunctionType::Kind::TxHasClaimEncoded:
+	{
+		solAssert(arguments.size() == 2);
+		std::string const data = convert(*arguments[1], *parameterTypes[1]).part("mpos").name();
+		define(_functionCall) << "hasclaim(" <<
+			expressionAsCleanedType(*arguments[0], *parameterTypes[0]) << ", " <<
+			"add(" << data << ", 32), mload(" << data << "))\n";
+		break;
+	}
 	case FunctionType::Kind::TxApprove:
 	{
 		solAssert(arguments.size() == parameterTypes.size());

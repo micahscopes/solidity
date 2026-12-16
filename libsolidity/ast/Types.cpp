@@ -3214,6 +3214,7 @@ std::string FunctionType::richIdentifier() const
 	case Kind::TxFrameDataWord: id += "txframedataword"; break;
 	case Kind::TxFrameData: id += "txframedata"; break;
 	case Kind::TxHasClaim: id += "txhasclaim"; break;
+	case Kind::TxHasClaimEncoded: id += "txhasclaimencoded"; break;
 	case Kind::TxApprove: id += "txapprove"; break;
 	case Kind::TxTrace: id += "txtrace"; break;
 	case Kind::TxEventData: id += "txeventdata"; break;

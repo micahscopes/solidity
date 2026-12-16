@@ -2983,7 +2983,11 @@ MemberList::Member TypeChecker::resolveOverloads(MemberAccess const& _memberAcce
 	)
 		if (
 			auto const* member = MagicType::transactionMember(memberName);
-			member && !m_evmVersion.hasOpcode(member->instruction)
+			member && (
+				!m_evmVersion.hasOpcode(member->instruction) ||
+				(member->function == FunctionType::Kind::TxHasClaim && m_evmVersion.hasVariableClaims()) ||
+				(member->function == FunctionType::Kind::TxHasClaimEncoded && !m_evmVersion.hasVariableClaims())
+			)
 		)
 		{
 			std::string const message = fmt::format(

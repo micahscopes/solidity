@@ -1029,6 +1029,8 @@ the ``dup`` and ``swap`` instructions as well as ``jump`` instructions, labels a
   ``approve`` and ``setselfdelegate`` are not allowed in ``view`` and ``pure`` functions and the remaining
   instructions of this group are not allowed in ``pure`` functions.
   The numbers of the parameters of ``txparam``, ``frameparam`` and ``txtrace`` are specified by the proposals.
+  On ``bogota+12930``, ``hasclaim(verifier, offset, length)`` reads the encoded resolved claim from
+  memory. The slice starts with the key and message length bytes and excludes the proof.
 
 .. warning::
     From version 0.8.18 and up, the use of ``selfdestruct`` in both Solidity and Yul will trigger a

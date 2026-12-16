@@ -26,6 +26,7 @@
 #include <libsolutil/JSON.h>
 #include <libevmasm/Disassemble.h>
 #include <libevmasm/Ethdebug.h>
+#include <libevmasm/Exceptions.h>
 #include <libevmasm/GasMeter.h>
 #include <libevmasm/KnownState.h>
 #include <libyul/Exceptions.h>
@@ -161,6 +162,23 @@ BOOST_AUTO_TEST_CASE(frame_transaction_opcodes_assembly_json_roundtrip)
 		auto const imported = Assembly::fromJSON(json, {}, 0, version).first;
 		BOOST_CHECK_EQUAL(imported->assemble().toHex(), assembly.assemble().toHex());
 	}
+}
+
+BOOST_AUTO_TEST_CASE(setcodefrom_assembly_json_roundtrip)
+{
+	auto const version = EVMVersion::fromString("bogota-7851+8298").value();
+	Assembly assembly(version, true, "");
+	assembly.append(u256(1));
+	assembly.append(AssemblyItem(bytes{0xa7}, 1, 1));
+	assembly.append(u256(0));
+	assembly.append(Instruction::SSTORE);
+	auto json = assembly.assemblyJSON({});
+	BOOST_CHECK_EQUAL(json.at(".code").at(1).at("name").get<std::string>(), "SETCODEFROM");
+	auto const imported = Assembly::fromJSON(json, {}, 0, version).first;
+	BOOST_CHECK_EQUAL(imported->assemble().toHex(), assembly.assemble().toHex());
+	BOOST_CHECK_THROW(Assembly::fromJSON(json, {}, 0, EVMVersion::bogota()), AssemblyImportException);
+	json[".code"][1]["name"] = "SETSELFDELEGATE";
+	BOOST_CHECK_THROW(Assembly::fromJSON(json, {}, 0, version), AssemblyImportException);
 }
 
 BOOST_AUTO_TEST_CASE(disassembly_truncated_push_immediate)

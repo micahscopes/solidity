@@ -749,7 +749,7 @@ bool AsmAnalyzer::validateInstructions(
 		errorForVM(1049_error, "only available for Amsterdam-compatible");
 	else if (evmasm::isFrameTransactionInstruction(_instr) && !m_evmVersion.hasFrameTransactions())
 		errorForVM(8777_error, "only available for Bogota-compatible");
-	else if (_instr == evmasm::Instruction::SETSELFDELEGATE && !m_evmVersion.hasSelfDelegate())
+	else if (_instr == evmasm::Instruction::SETSELFDELEGATE && _name == "setselfdelegate" && !m_evmVersion.hasSelfDelegate())
 		errorForVM(3911_error, "only available for Bogota-compatible");
 	else if (evmasm::isTransactionTraceInstruction(_instr) && !m_evmVersion.hasTransactionTrace())
 		errorForVM(4473_error, "only available for @future-compatible");

@@ -74,6 +74,26 @@ BOOST_AUTO_TEST_CASE(has_opcode)
 		}
 }
 
+BOOST_AUTO_TEST_CASE(bogota_proposals)
+{
+	auto const version = EVMVersion::fromString("bogota+8298+12932+12930-7851+12931+7906+12907");
+	BOOST_REQUIRE(version);
+	BOOST_CHECK_EQUAL(version->name(), "bogota-7851+7906+8298+12907+12930+12931+12932");
+	BOOST_CHECK(version->hasTransactionTrace());
+	BOOST_CHECK(version->hasVariableClaims());
+	BOOST_CHECK(!version->hasSelfDelegate());
+	BOOST_CHECK_EQUAL(instructionInfo(Instruction::SETSELFDELEGATE, *version).name, "SETCODEFROM");
+	BOOST_CHECK(EVMVersion::fromString(version->name()) == version);
+	BOOST_CHECK(!EVMVersion::fromString("bogota-8141")->hasFrameTransactions());
+	BOOST_CHECK(EVMVersion::fromString("bogota+12845+12907"));
+	for (auto const* invalid: {
+		"bogota+8298", "bogota+12930+12931", "bogota+12932", "bogota+12931+12932",
+		"bogota-8141+7906", "bogota+12907-8141", "bogota+12930+12845", "bogota+12845+12930",
+		"bogota-12930", "bogota+", "bogota+99999", "osaka+12930"
+	})
+		BOOST_CHECK_MESSAGE(!EVMVersion::fromString(invalid), invalid);
+}
+
 BOOST_AUTO_TEST_CASE(set_self_delegate_availability)
 {
 	BOOST_CHECK_EQUAL(static_cast<uint8_t>(Instruction::SETSELFDELEGATE), 0xa7);

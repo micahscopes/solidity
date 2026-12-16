@@ -56,6 +56,7 @@ bool isTransactionMemberFunction(FunctionType::Kind _kind)
 	case FunctionType::Kind::TxFrameDataWord:
 	case FunctionType::Kind::TxFrameData:
 	case FunctionType::Kind::TxHasClaim:
+	case FunctionType::Kind::TxHasClaimEncoded:
 	case FunctionType::Kind::TxApprove:
 	case FunctionType::Kind::TxTrace:
 	case FunctionType::Kind::TxEventData:
@@ -677,6 +678,7 @@ void SMTEncoder::endVisit(FunctionCall const& _funCall)
 	case FunctionType::Kind::TxFrameParam:
 	case FunctionType::Kind::TxFrameDataWord:
 	case FunctionType::Kind::TxHasClaim:
+	case FunctionType::Kind::TxHasClaimEncoded:
 	case FunctionType::Kind::TxTrace:
 		// Abstract the result as an arbitrary value of its type.
 		m_context.setUnknownValue(*m_context.expression(_funCall));

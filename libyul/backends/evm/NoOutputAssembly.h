@@ -97,7 +97,7 @@ public:
 	BuiltinFunctionForEVM const& builtin(BuiltinHandle const& _handle) const override;
 
 private:
-	static std::vector<BuiltinFunctionForEVM> defineNoOutputBuiltins();
+	static std::vector<BuiltinFunctionForEVM> defineNoOutputBuiltins(bool _variableClaims);
 };
 
 

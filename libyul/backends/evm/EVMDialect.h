@@ -107,7 +107,7 @@ protected:
 
 	static size_t constexpr verbatimIDOffset = verbatimMaxInputSlots * verbatimMaxOutputSlots;
 
-	static EVMBuiltins const& allBuiltins();
+	static EVMBuiltins const& allBuiltins(bool _variableClaims);
 
 	bool const m_objectAccess;
 	langutil::EVMVersion const m_evmVersion;

@@ -62,6 +62,7 @@ public:
 	static EVMVersion constexpr osaka() { return {Version::Osaka}; }
 	static EVMVersion constexpr amsterdam() { return {Version::Amsterdam}; }
 	static EVMVersion constexpr bogota() { return {Version::Bogota}; }
+	static EVMVersion constexpr bogotaVariableClaims() { return {Version::Bogota, VariableClaims}; }
 	static EVMVersion constexpr future() { return {Version::Future}; }
 
 	static auto constexpr allVersions() {
@@ -78,17 +79,12 @@ public:
 			osaka(),
 			amsterdam(),
 			bogota(),
+			bogotaVariableClaims(),
 			future(),
 		};
 	}
 
-	static std::optional<EVMVersion> fromString(std::string const& _version)
-	{
-		for (auto const& v: allVersions())
-			if (_version == v.name())
-				return v;
-		return std::nullopt;
-	}
+	static std::optional<EVMVersion> fromString(std::string const& _version);
 
 	bool isExperimental() const {
 		solAssert(Version::Future > currentVersion);
@@ -112,7 +108,7 @@ public:
 		case Version::Prague: return "prague";
 		case Version::Osaka: return "osaka";
 		case Version::Amsterdam: return "amsterdam";
-		case Version::Bogota: return "bogota";
+		case Version::Bogota: return bogotaName();
 		case Version::Future: return "@future";
 		}
 		util::unreachable();
@@ -130,11 +126,13 @@ public:
 	bool supportsTransientStorage() const { return *this >= cancun(); }
 	bool hasSlotNum() const { return *this >= amsterdam(); }
 	/// EIP-8141: APPROVE, TXPARAM, FRAMEDATALOAD, FRAMEDATACOPY, FRAMEPARAM and HASCLAIM.
-	bool hasFrameTransactions() const { return *this >= bogota(); }
+	bool hasFrameTransactions() const { return *this >= bogota() && !(m_changes & Frames); }
+	bool hasVariableClaims() const { return m_changes & VariableClaims; }
 	/// EIP-7906: TXTRACE and EVENTDATACOPY.
-	bool hasTransactionTrace() const { return *this >= future(); }
+	bool hasTransactionTrace() const { return *this >= future() || (m_changes & Trace); }
 	/// EIP-7851: SETSELFDELEGATE.
-	bool hasSelfDelegate() const { return *this >= bogota(); }
+	bool hasSelfDelegate() const { return *this >= bogota() && !(m_changes & SelfDelegate); }
+	bool hasSetCodeFrom() const { return m_changes & SetCodeFrom; }
 	constexpr size_t reachableStackDepth() const { return 16; }
 
 	bool hasOpcode(evmasm::Instruction _opcode) const;
@@ -161,9 +159,19 @@ private:
 	};
 	static auto constexpr currentVersion = Version::Osaka;
 
-	constexpr EVMVersion(Version _version): m_version(_version) {}
+	// Bits describe changes relative to devnet-0. The first four proposals are on by default.
+	enum Proposal: uint16_t
+	{
+		Frames = 1 << 0, SelfDelegate = 1 << 1, Recovery = 1 << 2, Proposal8483 = 1 << 3,
+		Trace = 1 << 4, SetCodeFrom = 1 << 5, Proposal8250 = 1 << 6, VerifyOnly = 1 << 7,
+		VariableClaims = 1 << 8, Wide = 1 << 9, Mixed = 1 << 10, SSZ = 1 << 11
+	};
+	static constexpr uint16_t defaults = Frames | SelfDelegate | Recovery | Proposal8483;
+	std::string bogotaName() const;
+	constexpr EVMVersion(Version _version, uint16_t _changes = 0): m_version(_version), m_changes(_changes) {}
 
 	Version m_version = currentVersion;
+	uint16_t m_changes = 0;
 };
 
 }

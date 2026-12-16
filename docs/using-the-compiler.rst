@@ -196,6 +196,17 @@ Note that the compiler introduces a new option only for forks that actually chan
    - ``setselfdelegate`` is available in inline assembly and as a
      :ref:`Solidity global function <setselfdelegate>` (see
      `EIP-7851 <https://eips.ethereum.org/EIPS/eip-7851>`_).
+- ``bogota+12930`` (**experimental**)
+   - Selects the variable-claim revision of `EIP-8141 <https://github.com/ethereum/EIPs/pull/12930>`_.
+     Inline assembly uses ``hasclaim(verifier, offset, length)`` and Solidity uses
+     ``tx.hasclaimencoded(verifier, claim)``.
+   - Numeric suffixes can be combined. For example, ``bogota+7906+12930`` adds trace instructions
+     and variable claims. Use ``bogota-7851+8298`` to select ``setcodefrom`` in inline assembly.
+     Both delegation proposals assign opcode ``0xa7``, so they cannot be active together.
+   - The compiler checks dependencies after applying all suffixes. Disabling frame transactions
+     with ``-8141`` excludes tracing and the frame revisions. Wide signing requires
+     ``+12930+12931+12932``. SSZ signing (``+12845``) requires fixed claims.
+     Signing and proof verification are performed by the transaction processor.
 - ``@future`` (**experimental**)
    - Adds the transaction trace opcodes ``txtrace`` and ``eventdatacopy`` in inline assembly
      and the corresponding Solidity members of ``tx`` (see

@@ -218,9 +218,12 @@ The data of a frame (``FRAMEDATALOAD``, ``FRAMEDATACOPY``) cannot be read while 
 
 The claim check and the approval:
 
-- ``tx.hasclaim(address verifier, bytes32 key, bytes32 message) returns (bool)`` (``HASCLAIM``): whether a proof frame of the transaction proves a claim
+- ``tx.hasclaim(address verifier, bytes32 key, bytes32 message) returns (bool)`` (``HASCLAIM``, word-claim targets): whether a proof frame of the transaction proves a claim
   that ``verifier`` accepted a proof for ``key`` and ``message``.
   The message has to be given. Use ``tx.sighash`` for a claim over the transaction.
+- ``tx.hasclaimencoded(address verifier, bytes memory claim) returns (bool)`` (``HASCLAIM``, variable-claim targets):
+  whether the verifier has proved the resolved claim in ``claim``. The first two bytes give the key
+  length and the message length, followed by the key and the resolved message.
 - ``tx.approve(uint256 scope)`` and ``tx.approve(uint256 scope, bytes memory data)`` (``APPROVE``): approves ``scope`` (``1`` payment, ``2`` execution, ``3`` both)
   and ends the call frame successfully like ``return``, with no return data or with ``data`` as return data.
   The call reverts if the frame may not approve ``scope``.

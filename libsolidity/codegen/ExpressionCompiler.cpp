@@ -1130,6 +1130,15 @@ bool ExpressionCompiler::visit(FunctionCall const& _functionCall)
 			m_context << Instruction::HASCLAIM;
 			break;
 		}
+		case FunctionType::Kind::TxHasClaimEncoded:
+		{
+			acceptAndConvert(*arguments[1], *function.parameterTypes()[1], true);
+			m_context << Instruction::DUP1 << Instruction::MLOAD << Instruction::SWAP1;
+			m_context << u256(32) << Instruction::ADD;
+			acceptAndConvert(*arguments[0], *function.parameterTypes()[0], true);
+			m_context << Instruction::HASCLAIM;
+			break;
+		}
 		case FunctionType::Kind::TxApprove:
 		{
 			// Stack for the instruction: offset on top, then the length, then the scope.

@@ -141,7 +141,28 @@ GasMeter::GasConsumption GasMeter::estimateMax(AssemblyItem const& _item, bool _
 			gas += memoryGas(-1, -3);
 			gas += wordGas(GasCosts::copyGas, m_state->relativeStackElement(-3));
 			break;
+		case Instruction::HASCLAIM:
+			gas = runGas(_item.instruction(), m_evmVersion);
+			if (m_evmVersion.hasVariableClaims())
+			{
+				auto const length = m_state->relativeStackElement(-2);
+				auto const* value = classes.knownConstant(length);
+				if (!value)
+					gas = GasConsumption::infinite();
+				else if (*value >= 66 && *value <= 130)
+				{
+					gas += memoryGas(-1, -2);
+					gas += wordGas(GasCosts::copyGas, length);
+				}
+			}
+			break;
 		case Instruction::SETSELFDELEGATE:
+			if (m_evmVersion.hasSetCodeFrom())
+			{
+				// Adoption cost depends on the source account and its code.
+				gas = GasConsumption::infinite();
+				break;
+			}
 			// Access is always charged; the write cost applies when the pending indicator changes.
 			gas = GasCosts::setSelfDelegateAccessGas + GasCosts::setSelfDelegateWriteGas;
 			break;

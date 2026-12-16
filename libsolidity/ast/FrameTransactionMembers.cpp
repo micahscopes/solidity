@@ -151,6 +151,14 @@ std::vector<MagicType::TransactionMember> const& MagicType::transactionMembers()
 			Instruction::HASCLAIM
 		);
 		function(
+			"hasclaimencoded",
+			FunctionType::Kind::TxHasClaimEncoded,
+			{"address", "bytes memory"},
+			"bool",
+			StateMutability::View,
+			Instruction::HASCLAIM
+		);
+		function(
 			"approve",
 			FunctionType::Kind::TxApprove,
 			{"uint256"},

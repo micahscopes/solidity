@@ -152,7 +152,9 @@ NoOutputEVMDialect::NoOutputEVMDialect(EVMDialect const& _copyFrom):
 {
 	// save the modified functions here - note that this only has to be done once because we modify all of
 	// them in one go, later reference pointers to this static vector
-	static std::vector<BuiltinFunctionForEVM> noOutputBuiltins = defineNoOutputBuiltins();
+	static auto const legacyBuiltins = defineNoOutputBuiltins(false);
+	static auto const variableClaimBuiltins = defineNoOutputBuiltins(true);
+	auto const& noOutputBuiltins = evmVersion().hasVariableClaims() ? variableClaimBuiltins : legacyBuiltins;
 
 	yulAssert(m_functions.size() == noOutputBuiltins.size(), "Function count mismatch.");
 	for (auto const& [index, builtinFunction]: m_functions | ranges::views::enumerate)
@@ -179,12 +181,13 @@ BuiltinFunctionForEVM const& NoOutputEVMDialect::builtin(BuiltinHandle const& _h
 	return EVMDialect::builtin(_handle);
 }
 
-std::vector<BuiltinFunctionForEVM> NoOutputEVMDialect::defineNoOutputBuiltins()
+std::vector<BuiltinFunctionForEVM> NoOutputEVMDialect::defineNoOutputBuiltins(bool _variableClaims)
 {
 	std::vector<BuiltinFunctionForEVM> modifiedBuiltins;
-	modifiedBuiltins.reserve(allBuiltins().functions().size());
+	auto const& builtins = allBuiltins(_variableClaims).functions();
+	modifiedBuiltins.reserve(builtins.size());
 
-	for (auto const& [_, builtin]: allBuiltins().functions())
+	for (auto const& [_, builtin]: builtins)
 	{
 		auto noOutputFunction = builtin;
 		modifyBuiltinToNoOutput(noOutputFunction);

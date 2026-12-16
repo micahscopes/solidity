@@ -362,6 +362,8 @@ InstructionInfo solidity::evmasm::instructionInfo(Instruction _inst, langutil::E
 	{
 		if (_inst == Instruction::PREVRANDAO && _evmVersion < langutil::EVMVersion::paris())
 			return InstructionInfo({ "DIFFICULTY", 0, 0, 1, false, Tier::Base });
+		if (_inst == Instruction::SETSELFDELEGATE && _evmVersion.hasSetCodeFrom())
+			return InstructionInfo({ "SETCODEFROM", 0, 1, 1, true, Tier::Special });
 		return c_instructionInfo.at(_inst);
 	}
 	catch (...)

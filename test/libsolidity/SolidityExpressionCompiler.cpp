@@ -268,6 +268,34 @@ BOOST_AUTO_TEST_CASE(frame_transaction_opcodes)
 	});
 }
 
+BOOST_AUTO_TEST_CASE(variable_claims_opcode)
+{
+	checkRuntimeInstructions(EVMVersion::bogotaVariableClaims(), R"(
+		contract C {
+			function claim(address verifier, bytes memory data) external view returns (bool) {
+				return tx.hasclaimencoded(verifier, data);
+			}
+			function checkRaw(address verifier) external view returns (bool result) {
+				assembly {
+					mstore8(0, 32)
+					result := hasclaim(verifier, 0, 66)
+				}
+			}
+		}
+	)", {{Instruction::HASCLAIM, 2}, {Instruction::MSTORE8, 1}});
+}
+
+BOOST_AUTO_TEST_CASE(setcodefrom_continues_with_result)
+{
+	checkRuntimeInstructions(EVMVersion::fromString("bogota-7851+8298").value(), R"(
+		contract C {
+			function adopt(address source) external {
+				assembly { sstore(0, setcodefrom(source)) }
+			}
+		}
+	)", {{Instruction::SSTORE, 1}});
+}
+
 BOOST_AUTO_TEST_CASE(transaction_trace_opcodes)
 {
 	checkRuntimeInstructions(EVMVersion::future(), R"(

@@ -72,7 +72,7 @@ struct SemanticInformation
 	/// Order matters.
 	/// For external calls, there is just one unknown read and one unknown write operation,
 	/// event though there might be multiple.
-	static std::vector<Operation> readWriteOperations(Instruction _instruction);
+	static std::vector<Operation> readWriteOperations(Instruction _instruction, bool _variableClaims);
 
 	/// @returns true if the given items starts a new block for common subexpression analysis.
 	/// @param _msizeImportant if false, consider an operation non-breaking if its only side-effect is that it modifies msize.
@@ -111,7 +111,7 @@ struct SemanticInformation
 	/// If true, the instruction is still allowed to influence the value returned by the
 	/// msize instruction.
 	static bool canBeRemovedIfNoMSize(Instruction _instruction);
-	static Effect memory(Instruction _instruction);
+	static Effect memory(Instruction _instruction, bool _variableClaims = false);
 	static Effect storage(Instruction _instruction);
 	static Effect transientStorage(Instruction _instruction);
 	static Effect otherState(Instruction _instruction);

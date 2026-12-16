@@ -28,7 +28,10 @@
 using namespace solidity;
 using namespace solidity::evmasm;
 
-std::vector<SemanticInformation::Operation> SemanticInformation::readWriteOperations(Instruction _instruction)
+std::vector<SemanticInformation::Operation> SemanticInformation::readWriteOperations(
+	Instruction _instruction,
+	bool _variableClaims
+)
 {
 	switch (_instruction)
 	{
@@ -172,6 +175,10 @@ std::vector<SemanticInformation::Operation> SemanticInformation::readWriteOperat
 		});
 		return operations;
 	}
+	case Instruction::HASCLAIM:
+		if (_variableClaims)
+			return {Operation{Location::Memory, Effect::Read, 1, 2, {}}};
+		return {};
 	case Instruction::TXPARAM:
 	case Instruction::FRAMEPARAM:
 	case Instruction::TXTRACE:
@@ -441,10 +448,12 @@ bool SemanticInformation::canBeRemovedIfNoMSize(Instruction _instruction)
 		return canBeRemoved(_instruction);
 }
 
-SemanticInformation::Effect SemanticInformation::memory(Instruction _instruction)
+SemanticInformation::Effect SemanticInformation::memory(Instruction _instruction, bool _variableClaims)
 {
 	switch (_instruction)
 	{
+	case Instruction::HASCLAIM:
+		return _variableClaims ? Effect::Read : Effect::None;
 	case Instruction::CALLDATACOPY:
 	case Instruction::CODECOPY:
 	case Instruction::EXTCODECOPY:

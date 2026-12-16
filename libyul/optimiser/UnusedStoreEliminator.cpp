@@ -275,7 +275,10 @@ std::vector<UnusedStoreEliminator::Operation> UnusedStoreEliminator::operationsF
 	using evmasm::SemanticInformation;
 
 	return util::applyMap(
-		SemanticInformation::readWriteOperations(*instruction),
+		SemanticInformation::readWriteOperations(
+			*instruction,
+			dynamic_cast<EVMDialect const&>(m_dialect).evmVersion().hasVariableClaims()
+		),
 		[&](SemanticInformation::Operation const& _op) -> Operation
 		{
 			yulAssert(!(_op.lengthParameter && _op.lengthConstant));

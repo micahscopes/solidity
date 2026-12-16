@@ -103,6 +103,8 @@ std::pair<std::string, std::string> AssemblyItem::nameAndData(langutil::EVMVersi
 	case PushData:
 		return {"PUSH data", toStringInHex(data())};
 	case VerbatimBytecode:
+		if (_evmVersion.hasSetCodeFrom() && arguments() == 1 && returnValues() == 1 && verbatimData() == bytes{0xa7})
+			return {"SETCODEFROM", ""};
 		return {"VERBATIM", util::toHex(verbatimData())};
 	case UndefinedItem:
 		solAssert(false);

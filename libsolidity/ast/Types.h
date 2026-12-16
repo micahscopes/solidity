@@ -1312,6 +1312,7 @@ public:
 		TxFrameDataWord, ///< FRAMEDATALOAD, `tx.framedataword(index, offset)`
 		TxFrameData, ///< FRAMEPARAM and FRAMEDATACOPY, `tx.framedata(index)`
 		TxHasClaim, ///< HASCLAIM, `tx.hasclaim(verifier, key, message)`
+		TxHasClaimEncoded, ///< HASCLAIM (EIPs PR #12930), `tx.hasclaimencoded(verifier, claim)`
 		TxApprove, ///< APPROVE, `tx.approve(scope)` and `tx.approve(scope, data)`
 		TxTrace, ///< TXTRACE, the members `tx.<field>(index)` of the transaction trace of EIP-7906
 		TxEventData, ///< TXTRACE and EVENTDATACOPY, `tx.eventdata(index)`

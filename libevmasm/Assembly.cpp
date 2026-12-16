@@ -243,7 +243,12 @@ AssemblyItem Assembly::createAssemblyItemFromJSON(Json const& _json, std::vector
 
 	if (c_instructions.count(name))
 	{
-		AssemblyItem item{c_instructions.at(name), langutil::DebugData::create(location)};
+		auto const opcode = c_instructions.at(name);
+		if (isFrameTransactionInstruction(opcode) || isTransactionTraceInstruction(opcode))
+			solRequire(m_evmVersion.hasOpcode(opcode), AssemblyImportException, "Unavailable opcode (" + name + ")");
+		if (opcode == Instruction::SETSELFDELEGATE)
+			solRequire(m_evmVersion.hasSelfDelegate(), AssemblyImportException, "Unavailable opcode (" + name + ")");
+		AssemblyItem item{opcode, langutil::DebugData::create(location)};
 		if (!jumpType.empty())
 		{
 			if (item.instruction() == Instruction::JUMP || item.instruction() == Instruction::JUMPI)
@@ -330,6 +335,11 @@ AssemblyItem Assembly::createAssemblyItemFromJSON(Json const& _json, std::vector
 		{
 			requireValueDefinedForInstruction(name, value);
 			result = {AssemblyItemType::PushData, u256("0x" + value)};
+		}
+		else if (name == "SETCODEFROM" && m_evmVersion.hasSetCodeFrom())
+		{
+			requireValueUndefinedForInstruction(name, value);
+			result = AssemblyItem(bytes{0xa7}, 1, 1);
 		}
 		else if (name == "VERBATIM")
 		{

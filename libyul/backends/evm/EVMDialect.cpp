@@ -156,6 +156,8 @@ std::set<std::string, std::less<>> createReservedIdentifiers(langutil::EVMVersio
 	for (auto const& instr: evmasm::c_instructions)
 	{
 		std::string name = toLower(instr.first);
+		if (instr.second == evmasm::Instruction::SETSELFDELEGATE && _evmVersion.hasSetCodeFrom())
+			name = "setcodefrom";
 		if (
 			!baseFeeException(instr.second) &&
 			!prevRandaoException(name) &&
@@ -211,7 +213,9 @@ std::vector<BuiltinFunctionForEVM const*> createDialectBuiltins(
 					!isLowLevelControlFlowInstruction(_opcode) &&
 					!isLowLevelStackManipulationInstruction(_opcode) &&
 					_evmVersion.hasOpcode(_opcode) &&
-					!prevRandaoException(builtin.name);
+					!prevRandaoException(builtin.name) &&
+					(_opcode != evmasm::Instruction::SETSELFDELEGATE ||
+						(builtin.name == "setcodefrom") == _evmVersion.hasSetCodeFrom());
 			}
 		}
 
@@ -237,7 +241,7 @@ std::regex const& verbatimPattern()
 EVMDialect::EVMDialect(langutil::EVMVersion _evmVersion, bool _objectAccess):
 	m_objectAccess(_objectAccess),
 	m_evmVersion(_evmVersion),
-	m_functions(createDialectBuiltins(allBuiltins().functions(), _evmVersion, _objectAccess)),
+	m_functions(createDialectBuiltins(allBuiltins(_evmVersion.hasVariableClaims()).functions(), _evmVersion, _objectAccess)),
 	m_reserved(createReservedIdentifiers(_evmVersion))
 {
 	for (auto const& [index, maybeBuiltin]: m_functions | ranges::views::enumerate)
@@ -350,8 +354,13 @@ BuiltinHandle EVMDialect::verbatimFunction(size_t _arguments, size_t _returnVari
 	return {verbatimIndex};
 }
 
-EVMBuiltins const& EVMDialect::allBuiltins()
+EVMBuiltins const& EVMDialect::allBuiltins(bool _variableClaims)
 {
+	if (_variableClaims)
+	{
+		static EVMBuiltins const builtins(true);
+		return builtins;
+	}
 	static EVMBuiltins const builtins;
 	return builtins;
 }
